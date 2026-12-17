@@ -2,16 +2,17 @@
 
 This file is the single source of truth for building Name That Thing puzzles. Muse re-reads it from the repo at the start of every batch; Claude maintains it and audits against it. If it conflicts with an older saved copy, this file wins.
 
-**Out Loud (`/out-loud/`) follows every rule in this brief too:** sourcing, clue order, narrowing words, and images. The only differences are its audience (all-ages occasion banks instead of grade levels) and that its puzzles have no math questions.
+**Out Loud (`/out-loud/`) follows every rule in this brief too:** sourcing, clue order, narrowing words, and images. The only differences are its audience (all-ages occasion banks instead of grade levels), that its puzzles have no math questions, and its own schedule: 5 new entries every Thursday and 5 every Sunday.
 
 ## Each batch
 
-- Write **10 new entries** for Name That Thing (this repo, `index.html`). Batches run **Monday, Wednesday, and Friday**. The batch size stays at 10, never more: quality comes first.
-- Before writing, count the entries in ASSIGN by grade and by category. Pick the grades and shelves with the fewest entries, and say which ones you picked in the batch report.
-- Only grades 6, 7, and 8 for now. Target: 10 entries per shelf, 60 per grade.
-- Future levels (not yet): high school is one level, "High School," never split into grades 9–12, with the same target of 60 puzzles (10 per shelf). Its math draws on the Common Core high school categories (exponential growth, percent change over time, statistics, modeling) rather than grade-level standards.
-- Until the grades balance out, weight batches toward grade 8 first, then grade 7 (roughly 6 grade 8 and 4 grade 7 per batch). Within a grade, fill the emptiest shelves first.
-- Choose topics from the **Ready to build** section of IDEAS.md first, for the grade and shelf you're filling. If none fit, choose topics yourself: things a middle schooler might recognize, with numbers you can source. You may add new ideas to IDEAS.md's Brainstorm section (status `Muse idea`), but never move ideas into Ready to build; Fawn and Claude do that.
+- **Grades 6, 7, and 8 are complete** (60 each, 10 per shelf) **and closed.** Don't add to them or change them, except for fixes Fawn asks for.
+- **Now building the 7 remaining levels:** K, 1, 2, 3, 4, 5, and High School. High School is one level, "HS," never split into grades 9–12. Target for each level: 60 entries, 10 per shelf.
+- Already live: 8 teasers (1 each in K, 1, 2, 3, 4, and HS; 2 in grade 5, legobricks and humanheart). That leaves 412 entries to build.
+- Batches run **Monday and Thursday**. Each batch has **14 new entries: 2 per level** (2 K, 2 grade 1, 2 grade 2, 2 grade 3, 2 grade 4, 2 grade 5, 2 HS). Never more than 14.
+- Before writing, count the entries in ASSIGN by level and by shelf. Within each level, fill the emptiest shelves first, and say which ones you picked in the batch report.
+- Choose topics from the **Ready to build** section of IDEAS.md first, for the level and shelf you're filling. If none fit, choose topics yourself: things a kid at that level would recognize (see "Answers and levels"), with numbers you can source. You may add new ideas to IDEAS.md's Brainstorm section (status `Muse idea`), but never move ideas into Ready to build; Fawn and Claude do that.
+- **No repeats across levels.** An answer already on the site at any level stays out of every other level. Check the whole site before you pick, including grades 6–8.
 - If Fawn adds topic ideas to her message, use those first.
 - Don't change any existing entry unless Fawn asks.
 
@@ -53,25 +54,49 @@ The goal: every clue sparks a conversation and changes the class's guesses. Clue
 - **No bare percents.** "20%" with no context gives students nothing to argue about; put the share in the math instead, or give it a unit with context ("of the lower 48 states drains into it").
 - **Don't stack "biggest" facts.** If every clue says "huge," the puzzle collapses into "which one is biggest?" Reach for surprising angles: people (11 tribes tied to the Grand Canyon), money, a remote point, a twist (the "peaceful" Pacific ringed by 452 volcanoes).
 - **Use the units kids know.** For US students, feet and inches beat meters for heights; "77 inches" makes them convert and argue.
+- **K–2 clues are read aloud by a teacher.** Short, plain words. Numbers mostly 0–20 (up to 100 in grade 2). Every clue is something a young kid can picture: legs, spots, days, steps, how many fit in a hand. No huge numbers, no years before living memory, no units a young kid hasn't met (no grams, no miles per hour). The possibilities test still applies, so clue 1 still has to leave lots of answers.
 
-## Answers and grade levels
+## Answers and levels
 
 - The answer is what a kid would say: "The asteroid that wiped out the dinosaurs," not "Chicxulub"; "Wasted food," not "World Food Waste, 2022." Put formal names and years in the decodes and story.
 - Only year-stamp an answer when the clues are about that specific year's edition (e.g. "The 2026 FIFA World Cup").
-- Place each entry where students can plausibly know or reason their way to it. If it's too obscure for grade 6, put it in grade 7 or 8 (Krakatoa and Lake Baikal are grade 8).
-- Math questions must fit the assigned grade's Common Core standards: grade 6, ratios, rates, unit rates, percents (6.RP); grade 7, proportional relationships, multi-step percent and scale problems (7.RP, 7.G.A.1); grade 8, scientific notation and operations with it (8.EE.A.3–4), linear functions and rates of change (8.F), volume of cylinders, cones, and spheres (8.G.C.9), the Pythagorean theorem (8.G.B.7), multi-step proportional reasoning.
-- Below grade, and not allowed in that grade: for grade 6, area of a rectangle or plain whole-number multiplication (use ratios, unit rates, percents, or unit conversion with ratio reasoning instead); for grade 8, area of a rectangle, volume of a box, circumference, a single unit rate, or a one-step percent; for grade 7, a single unit rate or a one-step conversion (tons to pounds). Each grade 8 question needs at least one grade 8 step.
+- **Recognizability by level.** Place each entry where kids can plausibly know or reason their way to it:
+  - K–2: things in a young kid's own world—animals, foods, toys, weather, their body, home, school, the playground, picture-book favorites.
+  - 3–5: the wider world they meet in class and at home—famous places, inventions, planets, sports, well-known people and books.
+  - HS: anything a teenager could reason toward, including deeper science, history, and current tech.
+  - If an answer is too obscure for one level, move it up. If it's too babyish for a level, move it down.
+
+### Math by level
+
+Math questions must fit the assigned level's Common Core standards and stay above its floor. Each question must hit at least one standard from its own level, and the batch report names it.
+
+- **K:** counting and comparing, add and subtract within 10 (K.CC, K.OA).
+- **Grade 1:** add and subtract within 20, tens and ones (1.OA, 1.NBT). Not allowed: counting-only questions.
+- **Grade 2:** add and subtract within 100, time to the nearest 5 minutes, length in inches and feet (2.NBT, 2.MD). Not allowed: single-digit facts.
+- **Grade 3:** multiply and divide within 100, elapsed time, area (3.OA, 3.MD). Not allowed: plain addition.
+- **Grade 4:** multi-digit multiplication, unit conversion within one system, "times as many" comparisons (4.NBT, 4.MD.A.1, 4.OA.A.2). Not allowed: 1-digit × 1-digit.
+- **Grade 5:** decimals, multiplying fractions, volume, powers of 10, unit conversion with decimals (5.NBT, 5.NF, 5.MD). Not allowed: whole-number-only conversions.
+- **Grade 6:** ratios, rates, unit rates, percents (6.RP). Not allowed: area of a rectangle or plain whole-number multiplication (use ratios, unit rates, percents, or unit conversion with ratio reasoning instead).
+- **Grade 7:** proportional relationships, multi-step percent and scale problems (7.RP, 7.G.A.1). Not allowed: a single unit rate or a one-step conversion (tons to pounds).
+- **Grade 8:** scientific notation and operations with it (8.EE.A.3–4), linear functions and rates of change (8.F), volume of cylinders, cones, and spheres (8.G.C.9), the Pythagorean theorem (8.G.B.7), multi-step proportional reasoning. Not allowed: area of a rectangle, volume of a box, circumference, a single unit rate, or a one-step percent. Each grade 8 question needs at least one grade 8 step.
+- **High School:** the Common Core high school categories—exponential growth, percent change over time, statistics, modeling. Not allowed: single-step percents or unit rates.
+
+**K–2 math is read aloud too.** One short question a teacher can say in a breath, with numbers a kid can picture (mostly 0–20, up to 100 in grade 2). No variables, no equations to write, no percents or ratios.
+
 - A whole batch should not repeat a question type (two circumference questions, two scale drawings with the same setup). Check the site too: diagonal-of-a-rectangle and "1 centimeter stands for 2 meters" scale drawings are already used.
 
 ## Math questions
 
-- Exactly 2 questions, built on ratio, proportion, percent, rate, scale, or unit conversion. **No one-step addition or subtraction.**
+- Exactly 2 questions at every level.
+- **Grades 6–8 and High School:** build them on ratio, proportion, percent, rate, scale, unit conversion, or (HS) growth, change over time, statistics, and modeling. No one-step addition or subtraction.
+- **K–5:** follow your level's skills and floor under "Math by level." One-step addition and subtraction are fine in K–1; from grade 2 up, they must stay above the floor.
 - The numbers in the questions must match the clues exactly (don't use $1.4B in one place and $1.44B in another). A question may state its own extra number if it's sourced.
 - Recompute every answer and show the work. Use parentheses with scientific notation: (6 × 10⁸) ÷ (5 × 10²).
-- Every answer ends with a one-line "so what" in plain words, and a period. No ✓, no pipes (|), no ALL CAPS for emphasis.
+- Every answer ends with a one-line "so what" in plain words, and a period. For K–2, keep it one short sentence a teacher can read aloud. No ✓, no pipes (|), no ALL CAPS for emphasis.
 - An instruction ("Write both numbers…") ends with a period, not a question mark.
 - Don't reuse another entry's question idea.
 - World population is always 8.2 billion.
+- Use only the existing Math lens labels. If none fits a K–2 question, leave the lens list empty; never invent a label.
 
 ## Story and writing style
 
@@ -85,8 +110,9 @@ The goal: every clue sparks a conversation and changes the class's guesses. Clue
 
 - **Balance across the whole site:** people of all races, ethnicities, genders, and parts of the world. Before picking, look at who's already on the site and fill the gaps.
 - **Choose people who inspired, created, or invented:** scientists, inventors, artists, writers, explorers, athletes, activists, mathematicians.
+- **People for little kids (K–2):** only people a young kid has met in a picture book, at school, or on a coin or bill, and the clues stay on what they made or did. No deaths, wars, illness, injustice details, or anything frightening in the clues, decodes, or story. Grades 3–5 may name hard history in plain, calm words, without graphic detail.
 - **No one controversial.** Skip anyone whose name would start an argument in a classroom or a complaint from a parent: no current politicians, no divisive public figures, no one known mainly for a scandal.
-- **Cartoon and story characters are welcome,** but only ones appropriate for middle schoolers. Never draw or show the character. The reveal is a real, credited free photo of something tied to them (see Reveal images).
+- **Cartoon and story characters are welcome,** but only ones right for the entry's level. K–5: picture-book, storybook, and family-film characters only—nothing rated above G or PG, and no villains as the answer. HS: nothing a parent would object to in a classroom. Never draw or show the character. The reveal is a real, credited free photo of something tied to them (see Reveal images).
 - **Real people's photos** must be public domain or Creative Commons with the credit line. If there's no free photo of the person, use a free photo of something connected to them; if none fits, flag the entry.
 
 ## Reveal images
@@ -95,6 +121,7 @@ The goal: every clue sparks a conversation and changes the class's guesses. Clue
 - **No generated images anywhere, in any batch** (Nov 26, 2026). Every reveal is a real, credited free photo from Wikimedia Commons, Unsplash, or Pexels.
 - **Copyrighted films and games:** no screenshots or stills. Use a free photo of a real-world object tied to it: a theater marquee, theme-park sign, book display, arcade cabinet, or official merch or display.
 - **No identifiable kids** in reveal photos.
+- **K–5 photos:** nothing frightening or gory (no bared teeth mid-attack, no injuries). Pick the friendly version of the thing.
 - **If no free photo fits,** flag the entry and leave it out. Never generate one.
 - Before pushing, check every reveal image against these rules.
 
@@ -113,33 +140,37 @@ The goal: every clue sparks a conversation and changes the class's guesses. Clue
 
 ## Delivery
 
-0. Before pushing, fill in the Clue-arc check and Grade check for every entry. If a clue gives the answer away early or a question sits below its grade, fix it before it goes live, not after the audit.
+0. Before pushing, fill in the Clue-arc check and Level check for every entry. If a clue gives the answer away early or a question sits below its grade, fix it before it goes live, not after the audit.
 
-1. Push the 10 entries **straight to main, so they're live right away.** Fawn reviews everything on the live site; nothing waits for approval.
+1. Push the 14 entries **straight to main, so they're live right away.** Fawn reviews voice and fun on the live site; nothing waits for approval.
 2. Check the file passes its syntax check, and confirm the new entries render on the live site.
-3. Send Fawn the batch report below, filled in.
-4. Claude audits the live entries the next morning (Tuesday, Thursday, and Saturday) and sends a fix list. Apply those fixes straight to main too.
+3. Send Fawn the batch report below, filled in, with a direct link to every new entry at the top.
+4. Claude audits the live entries the next morning (Tuesday and Friday) and sends a fix list. Apply those fixes straight to main too.
 
 ## Batch report template
 
 ```
 BATCH LIVE: YYYY-MM-DD
-Shelves / grades: ___
-Entries: id1 … id10
+Direct links (one per entry, at the top so Fawn can click straight in):
+  [level] [id] Answer — https://namethatthing.org/…
+Levels and shelves filled: K ___, 1 ___, 2 ___, 3 ___, 4 ___, 5 ___, HS ___
+Level counts after this batch: K __/60, 1 __/60, 2 __/60, 3 __/60, 4 __/60, 5 __/60, HS __/60
+Entries (14): id1 … id14
 
 For each entry:
-  [id] Answer
+  [id] Answer — level, shelf
   C1: number | source URL
   C2: number | source URL
   C3: number | source URL
   C4: number | source URL
   C5: number | source URL
-  Math Q1 inputs: numbers | source URLs
-  Math Q2 inputs: numbers | source URLs
+  Math Q1: standard (e.g. 3.OA.A.3) | inputs | source URLs
+  Math Q2: standard | inputs | source URLs
   Story numbers not in clues: number | source URL
   Image: source | license
   Clue-arc check: what a class would guess after each clue, one short line per clue (e.g. "C1: soccer? basketball?  C2: …"). Confirm that clues 1–4 never use a word that names or gives away the answer (for example "touchdown," "cube," "bowler").
-  Grade check: the Common Core standard each math question hits (e.g. 8.EE.A.4).
+  Level check: why kids at this level would know it, and (K–2) that every clue reads aloud cleanly.
+  Repeat check: answer not used at any other level.
 
 Anything I couldn't source and cut: ___
 ```
