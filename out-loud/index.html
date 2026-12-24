@@ -425,6 +425,8 @@
           <button type="button" id="seg-p10" class="on">10</button>
           <button type="button" id="seg-p15">15</button>
         </div>
+        <div class="menu-actions" style="margin-top:22px;"><button type="button" class="help-btn" id="setup-help-btn" aria-expanded="false" aria-controls="setup-help-panel">Host instructions</button></div>
+        <div class="help-panel hidden" id="setup-help-panel"></div>
         <button type="button" class="big-btn" id="start-btn">Start game</button>
         <div><button type="button" class="link-btn" id="back-occasion">← Back to occasions</button></div>
       </section>
@@ -1462,6 +1464,13 @@
         var panel = $("menu-panel");
         var open = panel.classList.toggle("hidden") === false;
         $("menu-btn").setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      // Setup screen gets the same host instructions, copied from the in-game panel.
+      $("setup-help-panel").innerHTML = $("help-panel").innerHTML;
+      $("setup-help-btn").addEventListener("click", function(){
+        var panel = $("setup-help-panel");
+        var open = panel.classList.toggle("hidden") === false;
+        $("setup-help-btn").setAttribute("aria-expanded", open ? "true" : "false");
       });
       $("help-btn").addEventListener("click", function(){
         var panel = $("help-panel");
