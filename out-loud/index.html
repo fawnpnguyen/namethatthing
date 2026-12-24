@@ -229,6 +229,9 @@
         background:var(--card); color:var(--ink); font-size:1.35rem; font-weight:800; line-height:1;
       }
       .menu-btn[aria-expanded="true"]{ border-color:var(--ink); }
+      .menu-btn .mi-close{ display:none; }
+      .menu-btn[aria-expanded="true"] .mi-open{ display:none; }
+      .menu-btn[aria-expanded="true"] .mi-close{ display:inline; }
       .menu-panel{
         background:var(--card); border:2px solid var(--line); border-radius:14px;
         padding:16px; margin-bottom:16px; display:flex; flex-direction:column; gap:14px;
@@ -435,7 +438,7 @@
       <section id="screen-game" class="hidden">
         <div class="game-header">
           <button type="button" class="fs-btn hidden" id="fs-btn">⛶ Full screen</button>
-          <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu-panel" aria-label="Game menu" title="Game menu">☰</button>
+          <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu-panel" aria-label="Game menu" title="Game menu"><span class="mi-open" aria-hidden="true">☰</span><span class="mi-close" aria-hidden="true">✕</span></button>
         </div>
         <div class="menu-panel hidden" id="menu-panel">
           <div class="menu-actions">
