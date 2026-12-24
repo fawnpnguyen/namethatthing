@@ -234,7 +234,8 @@
         padding:16px; margin-bottom:16px; display:flex; flex-direction:column; gap:14px;
       }
       .menu-actions{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
-      .menu-actions .help-btn{ width:auto; height:48px; border-radius:12px; padding:0 18px; font-size:1rem; }
+      .menu-actions .help-btn{ width:auto; height:48px; border-radius:12px; padding:0 18px; font-size:1rem; background:var(--line); border-color:var(--line); color:var(--ink); }
+      .menu-actions #skip-btn{ margin-left:auto; }
 
       /* Two message lines, not one. Players' line—between the score
          cards and the clue card: what happened (espresso bold) and what
@@ -441,8 +442,8 @@
           </div>
           <div class="controls-bar" id="controls-bar"></div>
           <div class="menu-actions">
+            <button type="button" class="help-btn" id="help-btn" aria-expanded="false" aria-controls="help-panel" title="How to host">Host instructions</button>
             <button type="button" class="ghost-btn" id="skip-btn">End puzzle: show the answer</button>
-            <button type="button" class="help-btn" id="help-btn" aria-expanded="false" aria-controls="help-panel" title="How to host">? Host help</button>
           </div>
           <div class="help-panel hidden" id="help-panel">
             <p><strong>How to host:</strong> tap their score card at the top the moment they raise a hand. The card's border is their 5-second clock: thick and full in their color, it drains as time runs out, and an empty ring means a freeze.</p>
