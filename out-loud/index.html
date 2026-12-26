@@ -400,6 +400,16 @@
       @media (prefers-reduced-motion: reduce){
         *{ transition:none !important; animation:none !important; }
       }
+
+      .session-box{ margin:0 0 22px; }
+      .session-code{ font-weight:800; letter-spacing:.14em; }
+      .peek-toggle{ display:flex; gap:9px; align-items:flex-start; color:var(--muted); line-height:1.45; cursor:pointer; max-width:540px; text-align:left; }
+      .peek-toggle input{ margin-top:3px; width:18px; height:18px; accent-color:var(--btn); flex:none; }
+      .menu-session{ color:var(--muted); line-height:1.55; margin-bottom:14px; }
+      .session-line{ text-align:center; color:var(--faint); font-size:.92rem; letter-spacing:.04em; margin:2px 0 10px; min-height:1.2em; }
+      .peek-wrap{ margin-top:12px; text-align:center; }
+      .peek-btn{ font:inherit; font-weight:700; color:var(--btn-ink); background:var(--btn); border:none; border-radius:12px; padding:13px 22px; cursor:pointer; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:none; max-width:100%; }
+      .peek-btn:active{ background:var(--copper); }
     </style>
   </head>
   <body>
@@ -414,7 +424,7 @@
         <span class="badge">Test build: 35 puzzles</span>
         <p class="lede" style="margin-top:18px;">Five clues. Five points down to one. Pick an occasion and the game deals the puzzles.</p>
         <div class="occ-grid" id="occ-grid"></div>
-        <p class="fineprint">Games run 5, 10, or 15 puzzles: 10 is the standard game, 5 for a staff meeting. Each occasion deals from its own bank in random order, with no repeats until that bank runs out.</p>
+        <p class="fineprint">Each occasion deals from its own bank in random order, with no repeats until that bank runs out. A game never deals more puzzles than the bank holds: small banks offer 5 or the whole bank.</p>
       </section>
 
       <!-- TEAM SETUP -->
@@ -427,10 +437,11 @@
         </div>
         <div class="team-rows" id="team-rows"></div>
         <p class="sub" style="margin:26px 0 2px;"><strong>Puzzles in this game</strong>: the occasion's usual length is picked for you.</p>
-        <div class="seg" role="group" aria-label="Puzzles in this game">
-          <button type="button" id="seg-p5">5</button>
-          <button type="button" id="seg-p10" class="on">10</button>
-          <button type="button" id="seg-p15">15</button>
+        <div class="seg" id="puzzle-seg" role="group" aria-label="Puzzles in this game"></div>
+        <div class="session-box">
+          <p class="sub" style="margin:0 0 6px;">Session code: <span class="session-code" id="session-code-setup"></span></p>
+          <p class="sub" style="margin:0 0 12px;">Hosting with a second screen? Open the host sheet at <strong>namethatthing.org/out-loud/host</strong> on your phone, enter this code, and you will see the answers in the exact order they are dealt.</p>
+          <label class="peek-toggle"><input type="checkbox" id="peek-toggle" /> <span>Show the host peek button during the game (press and hold it to see the answer; it hides when you let go).</span></label>
         </div>
         <div class="menu-actions" style="margin-top:22px;"><button type="button" class="help-btn" id="setup-help-btn" aria-expanded="false" aria-controls="setup-help-panel">Host instructions</button></div>
         <div class="help-panel hidden" id="setup-help-panel"></div>
@@ -445,6 +456,7 @@
           <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu-panel" aria-label="Game menu" title="Game menu"><span class="mi-open" aria-hidden="true">☰</span><span class="mi-close" aria-hidden="true">✕</span></button>
         </div>
         <div class="menu-panel hidden" id="menu-panel">
+          <div class="menu-session">Session code: <span class="session-code" id="session-code-menu"></span><br />Host sheet: namethatthing.org/out-loud/host</div>
           <div class="menu-actions">
             <button type="button" class="ghost-btn" id="home-btn">Home</button>
             <button type="button" class="ghost-btn" id="menu-new-btn">New game</button>
@@ -458,9 +470,12 @@
             <p><strong>How to host:</strong> tap their score card at the top the moment they raise a hand. The card's border is their 5-second clock: thick and full in their color, it drains as time runs out, and an empty ring means a freeze.</p>
             <p>Tap ✓ if they name it in time, ✗ if they're wrong. A plain wrong guess costs the points and benches that team for the next clue. Then it's hands-up again for everyone else, at normal risk. Miss on clue 5 and the bench carries over to clue 1 of the next puzzle. If the clock runs out, that's a freeze: it counts as wrong with the full deduction, the same as any wrong guess—then it's hands-up again for everyone else. Scores can go negative: there's no floor.</p>
             <p>Sudden death: no bench carries into it and no points are deducted during it. Only a correct guess ends it; if nobody names it, another sudden-death puzzle is dealt.</p>
+            <p><strong>Host answers:</strong> every session has a 4-letter code, shown on the setup screen and at the top of this menu. On your phone, open the host sheet (namethatthing.org/out-loud/host), enter the code, and pick the occasion: it lists the answers in the exact order they are dealt, numbered to match the game screen—across games, reshuffles, and sudden death.</p>
+            <p><strong>Peek:</strong> if you turned on the host peek button at setup, it sits under the clue card. Press and hold “Host only: hold to peek” to see the answer; let go and it hides again. Leave it off when the game screen is shared with the room.</p>
           </div>
         </div>
         <div class="scoreboard" id="scoreboard"></div>
+        <div class="session-line" id="session-line"></div>
         <div class="deal-note hidden" id="deal-note" role="status"></div>
         <div class="players-line" id="players-line" aria-live="polite"></div>
         <div class="clue-card">
@@ -474,6 +489,7 @@
         </div>
         <div class="host-line" id="host-line"></div>
         <div class="host-bar" id="host-bar"></div>
+        <div class="peek-wrap hidden" id="peek-wrap"><button type="button" class="peek-btn" id="peek-btn">Host only: hold to peek</button></div>
         <div class="puzzle-row" id="puzzle-row"><span class="puzzle-label" aria-hidden="true">Puzzles</span><div class="puzzle-track" id="puzzle-track" role="img"></div></div>
       </section>
 
@@ -533,11 +549,12 @@
       var TEAM_COLORS = ["#0072B2", "#C85000", "#009E73"]; // vermillion, not copper—reads clearly apart from the logo's muted bronze (#A05F27); all three chips take white text
       var TEAM_TEXT   = ["#ffffff", "#ffffff", "#ffffff"];
 
-      // All fifteen occasions are live in this test build: every one
-      // has entries in the bank. Order below is the standing order.
+      // Occasion order below is the standing order. Whether an occasion
+      // is playable is computed from the bank further down: an occasion
+      // with fewer than 5 entries shows as "Soon".
       var OCCASIONS = [
         { name: "Family Gathering", sub: "All ages, nothing edgy.", live: true, def: 10 },
-        { name: "Holiday Table", sub: "Thanksgiving, Christmas, Hanukkah, Diwali.", live: true, def: 10 },
+        { name: "Holiday Table", sub: "Thanksgiving, Christmas, Hanukkah.", live: true, def: 10 },
         { name: "Game Night", sub: "The hardcore adult bank.", live: true, def: 10 },
         { name: "Sleepover / Teen Hangout", sub: "Ages 13\u201317.", live: true, def: 10 },
         { name: "Office Party / Happy Hour", sub: "The staff meeting, after hours and looser.", live: true, def: 10 },
@@ -959,7 +976,7 @@
             "Kids' Birthday Party",
             "Holiday Table"
           ],
-          "story": "Between 25 and 30 million natural Christmas trees are sold in the United States each year, and every one of them started years earlier on a farm. Growers plant one to three seedlings for every tree harvested, so the rows a family walks at a tree farm hold trees at every age at once \u2014 this year's living-room tree, and the trees for Christmases most of a decade away.",
+          "story": "Between 25 and 30 million natural Christmas trees are sold in the United States each year, and every one of them started years earlier on a farm. Growers plant one to three seedlings for every tree harvested, so the rows a family walks at a tree farm hold trees at every age at once\u2014this year's living-room tree, and the trees for Christmases most of a decade away.",
           "clues": [
             {
               "n": "100,000+",
@@ -984,7 +1001,7 @@
             {
               "n": "6\u20137",
               "u": "feet tall, the typical height when one is cut",
-              "d": "A typical one is cut at 6 to 7 feet tall \u2014 the height of the decorated evergreen a family brings home for Christmas."
+              "d": "A typical one is cut at 6 to 7 feet tall\u2014the height of the decorated evergreen a family brings home for Christmas."
             }
           ]
         },
@@ -996,12 +1013,12 @@
             "Kids' Birthday Party",
             "Holiday Table"
           ],
-          "story": "James Lord Pierpont wrote a winter sleighing song that was first performed in Boston in 1857 and got its famous title in 1859. Choirs took it up in the 1860s and 1870s, and it grew into a Christmas standard decades after it was written. Its strangest performance came on December 16, 1965, when astronauts Wally Schirra and Tom Stafford played it aboard Gemini 6 on a tiny harmonica and five small bells \u2014 the first song ever played in space. Schirra and Stafford donated the instruments to the Smithsonian in 1967.",
+          "story": "James Lord Pierpont wrote a winter sleighing song that was first performed in Boston in 1857 and got its famous title in 1859. Choirs took it up in the 1860s and 1870s, and it grew into a Christmas standard decades after it was written. Its strangest performance came on December 16, 1965, when astronauts Wally Schirra and Tom Stafford played it aboard Gemini 6 on a tiny harmonica and five small bells\u2014the first song ever played in space. Schirra and Stafford donated the instruments to the Smithsonian in 1967.",
           "clues": [
             {
               "n": "0",
               "u": "mentions of Christmas in its lyrics",
-              "d": "Its lyrics contain no mention of Christmas, December, the holidays, or gift-giving at all \u2014 the song is about a sleigh ride."
+              "d": "Its lyrics contain no mention of Christmas, December, the holidays, or gift-giving at all\u2014the song is about a sleigh ride."
             },
             {
               "n": "1857",
@@ -1021,7 +1038,7 @@
             {
               "n": "1",
               "u": "horse in its original title, pulling the open sleigh",
-              "d": "Its original title names one horse pulling an open sleigh \u2014 \"The One Horse Open Sleigh,\" the song the world now sings as \"Jingle Bells.\""
+              "d": "Its original title names one horse pulling an open sleigh\u2014\"The One Horse Open Sleigh,\" the song the world now sings as \"Jingle Bells.\""
             }
           ]
         },
@@ -1033,7 +1050,7 @@
             "Kids' Birthday Party",
             "Holiday Table"
           ],
-          "story": "The carol is a counting song that outgrew itself: sing every verse in full and the gifts pile up to 364, including 40 gold rings \u2014 five rings arriving on eight different days. Since 1984, PNC Bank has priced the whole list every year as its Christmas Price Index. In 2025 the index stood in its 42nd year: one set of the gifts cost $51,476, and buying all 364 gifts as the verses repeat cost $218,543, the \"True Cost of Christmas.\"",
+          "story": "The carol is a counting song that outgrew itself: sing every verse in full and the gifts pile up to 364, including 40 gold rings\u2014five rings arriving on eight different days. Since 1984, PNC Bank has priced the whole list every year as its Christmas Price Index. In 2025 the index stood in its 42nd year: one set of the gifts cost $51,476, and buying all 364 gifts as the verses repeat cost $218,543, the \"True Cost of Christmas.\"",
           "clues": [
             {
               "n": "51,476",
@@ -1043,7 +1060,7 @@
             {
               "n": "78",
               "u": "gifts in one set, counting each gift once",
-              "d": "One set holds 78 gifts in all, counting each gift once \u2014 one of the first, two of the second, three of the third, and on up the list."
+              "d": "One set holds 78 gifts in all, counting each gift once\u2014one of the first, two of the second, three of the third, and on up the list."
             },
             {
               "n": "1984",
@@ -1080,7 +1097,7 @@
             {
               "n": "9",
               "u": "branches on its holiday lamp",
-              "d": "Its holiday lamp has nine branches \u2014 one light for each of its nights, plus a helper light that is used to light the others."
+              "d": "Its holiday lamp has nine branches\u2014one light for each of its nights, plus a helper light that is used to light the others."
             },
             {
               "n": "25",
@@ -1090,12 +1107,12 @@
             {
               "n": "44",
               "u": "candles one lamp burns through across the whole festival",
-              "d": "One lamp burns through 44 candles across the whole festival \u2014 a new candle added each night, plus the helper candle lit every night."
+              "d": "One lamp burns through 44 candles across the whole festival\u2014a new candle added each night, plus the helper candle lit every night."
             },
             {
               "n": "8",
               "u": "nights it lasts",
-              "d": "It lasts eight nights, because the one-day supply of oil burned for eight days \u2014 the miracle at the center of Hanukkah, the Festival of Lights."
+              "d": "It lasts eight nights, because the one-day supply of oil burned for eight days\u2014the miracle at the center of Hanukkah, the Festival of Lights."
             }
           ]
         },
@@ -1108,6 +1125,9 @@
             "New Year's Eve",
             "Game Night"
           ],
+          "img": "https://upload.wikimedia.org/wikipedia/commons/f/f3/One_Times_Square_New_Year%27s_Ball.jpg",
+          "imgCredit": "Photo: Scu ba, CC0, via Wikimedia Commons",
+          "imgAlt": "The Times Square Ball, a geodesic sphere of red-lit crystal triangles, mounted on its pole above One Times Square, with glass towers behind it.",
           "story": "Crowds began celebrating New Year's Eve in Times Square in 1904, and the ball joined the party three years later. The drop has run every year since 1907 except 1942 and 1943, when wartime dimout rules retired the glowing ball and crowds greeted the new year with a minute of silence and chimes instead. In November 2025, One Times Square debuted the ninth ball, the Constellation Ball, and a worldwide audience estimated at over one billion people watches the ceremony each year.",
           "clues": [
             {
@@ -1133,7 +1153,7 @@
             {
               "n": "1907",
               "u": "the year the first one made its descent",
-              "d": "The first one made its descent in 1907, lowered from the flagpole atop One Times Square to signal the end of that year and the start of 1908 \u2014 the first Times Square New Year's Eve ball drop."
+              "d": "The first one made its descent in 1907, lowered from the flagpole atop One Times Square to signal the end of that year and the start of 1908\u2014the first Times Square New Year's Eve ball drop."
             }
           ]
         },
@@ -1172,7 +1192,7 @@
             {
               "n": "22",
               "u": "months its mother was pregnant with it",
-              "d": "An elephant's pregnancy lasts 22 months, and it ends with a single calf \u2014 a baby elephant, born able to stand within minutes."
+              "d": "An elephant's pregnancy lasts 22 months, and it ends with a single calf\u2014a baby elephant, born able to stand within minutes."
             }
           ]
         },
@@ -1191,7 +1211,7 @@
             {
               "n": "10,000",
               "u": "taste buds it is born with, about",
-              "d": "Infants are born with about 10,000 taste buds, spread around the tongue and the roof, back, and sides of the mouth \u2014 more than adults have."
+              "d": "Infants are born with about 10,000 taste buds, spread around the tongue and the roof, back, and sides of the mouth\u2014more than adults have."
             },
             {
               "n": "20",
@@ -1211,7 +1231,7 @@
             {
               "n": "300",
               "u": "bones it is born with, about",
-              "d": "A newborn has about 275 to 300 bones, while most adults have 206, because many of the baby's bones later fuse together \u2014 the skeleton of a newborn baby."
+              "d": "A newborn has about 275 to 300 bones, while most adults have 206, because many of the baby's bones later fuse together\u2014the skeleton of a newborn baby."
             }
           ]
         },
@@ -1225,7 +1245,7 @@
             "Car Ride",
             "Just Because"
           ],
-          "story": "No baby in this batch starts smaller. A giant panda cub is born pink, hairless, and blind, weighing 3 to 5 ounces \u2014 about the size of a stick of butter and 1/900th the size of its mother. Then the growth catches up: the National Zoo's Xiao Qi Ji weighed just under 1.5 pounds at 3 weeks old and 60 pounds by his first birthday.",
+          "story": "No baby in this batch starts smaller. A giant panda cub is born pink, hairless, and blind, weighing 3 to 5 ounces\u2014about the size of a stick of butter and 1/900th the size of its mother. Then the growth catches up: the National Zoo's Xiao Qi Ji weighed just under 1.5 pounds at 3 weeks old and 60 pounds by his first birthday.",
           "clues": [
             {
               "n": "135",
@@ -1250,7 +1270,7 @@
             {
               "n": "5",
               "u": "ounces it can weigh at birth, at the top of the range",
-              "d": "A newborn weighs 3 to 5 ounces and is about the size of a stick of butter, pink, hairless, and blind \u2014 a giant panda cub."
+              "d": "A newborn weighs 3 to 5 ounces and is about the size of a stick of butter, pink, hairless, and blind\u2014a giant panda cub."
             }
           ]
         },
@@ -1289,7 +1309,7 @@
             {
               "n": "2013",
               "u": "the year they entered the National Toy Hall of Fame",
-              "d": "In 2013, the classic yellow bath toy was inducted into the National Toy Hall of Fame alongside chess \u2014 the rubber duck."
+              "d": "In 2013, the classic yellow bath toy was inducted into the National Toy Hall of Fame alongside chess\u2014the rubber duck."
             }
           ]
         },
@@ -1304,7 +1324,7 @@
             "Car Ride",
             "Just Because"
           ],
-          "story": "Marion Donovan, frustrated by washing cloth diapers, clothing, and bedsheets, cut up a shower curtain and sewed a waterproof diaper cover, then rebuilt it in parachute cloth with snaps instead of safety pins and an insert for an absorbent panel. She called it the \"Boater.\" Saks Fifth Avenue began selling Boaters in 1949 to instant success, her patent followed in 1951, and she sold the company and rights for $1 million. Her next idea, a disposable diaper of absorbent paper, was ignored \u2014 until Pampers mass-produced the idea in 1961. She was inducted into the National Inventors Hall of Fame in 2015.",
+          "story": "Marion Donovan, frustrated by washing cloth diapers, clothing, and bedsheets, cut up a shower curtain and sewed a waterproof diaper cover, then rebuilt it in parachute cloth with snaps instead of safety pins and an insert for an absorbent panel. She called it the \"Boater.\" Saks Fifth Avenue began selling Boaters in 1949 to instant success, her patent followed in 1951, and she sold the company and rights for $1 million. Her next idea, a disposable diaper of absorbent paper, was ignored\u2014until Pampers mass-produced the idea in 1961. She was inducted into the National Inventors Hall of Fame in 2015.",
           "clues": [
             {
               "n": "6,000\u20137,000",
@@ -1329,7 +1349,7 @@
             {
               "n": "1961",
               "u": "the year the first mass-produced disposable kind reached the market",
-              "d": "Donovan's disposable design was ignored by executives, and the first mass-produced disposable diaper, Pampers, did not hit the market until 1961 \u2014 a decade after her patent led the way to disposable diapers."
+              "d": "Donovan's disposable design was ignored by executives, and the first mass-produced disposable diaper, Pampers, did not hit the market until 1961\u2014a decade after her patent led the way to disposable diapers."
             }
           ]
         },
@@ -1537,7 +1557,7 @@
           "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/S%27more_%2814576135819%29.jpg/1920px-S%27more_%2814576135819%29.jpg",
           "imgCredit": "Photo: Kevin Smith, CC BY 2.0, via Wikimedia Commons",
           "imgAlt": "A toasted-marshmallow and chocolate sandwich between graham crackers.",
-          "story": "Three ingredients \u2014 marshmallow, chocolate, and graham crackers \u2014 make the treat, and the marshmallow does the work: toasted over a campfire until it softens, it melts the chocolate a bit and fuses the sandwich together. The first official recipe, published in a 1927 Girl Scout guidebook, scaled the idea up for a whole troop: 16 marshmallows and 8 bars of chocolate assembled into 8 sandwiches. The recipe's title was its own review \u2014 \"Some More\" \u2014 and the shortened name stuck.",
+          "story": "Three ingredients\u2014marshmallow, chocolate, and graham crackers\u2014make the treat, and the marshmallow does the work: toasted over a campfire until it softens, it melts the chocolate a bit and fuses the sandwich together. The first official recipe, published in a 1927 Girl Scout guidebook, scaled the idea up for a whole troop: 16 marshmallows and 8 bars of chocolate assembled into 8 sandwiches. The recipe's title was its own review\u2014\"Some More\"\u2014and the shortened name stuck.",
           "clues": [
             {
               "n": "3",
@@ -1562,7 +1582,7 @@
             {
               "n": "1938",
               "u": "the year a camp publication used its shortened name",
-              "d": "The 1927 recipe was titled \"Some More,\" and by 1938 the shortened name was in print \u2014 the s\u2019more."
+              "d": "The 1927 recipe was titled \"Some More,\" and by 1938 the shortened name was in print\u2014the s\u2019more."
             }
           ]
         },
@@ -1603,7 +1623,7 @@
             {
               "n": "1890",
               "u": "the year it became a national park",
-              "d": "It became a national park on October 1, 1890, the third in the United States after Yellowstone and Sequoia \u2014 Yosemite National Park."
+              "d": "It became a national park on October 1, 1890, the third in the United States after Yellowstone and Sequoia\u2014Yosemite National Park."
             }
           ]
         },
@@ -1618,7 +1638,7 @@
           "img": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Photinus_pyralis_Firefly_4.jpg",
           "imgCredit": "Photo: Terry Priest (art farmer), CC BY-SA 2.0, via Wikimedia Commons",
           "imgAlt": "A common eastern firefly, a small beetle with a light organ under its abdomen.",
-          "story": "Fireflies are beetles, not flies, and more than 2,000 species of them are spread across the world. Each flashing species has its own pattern of light flashing, and males use the flash to attract females. The light itself can be yellow, green, or orange, and even the larvae can glow \u2014 they use the light to tell predators they are not tasty. On a dark campsite night, that flashing code is the whole conversation.",
+          "story": "Fireflies are beetles, not flies, and more than 2,000 species of them are spread across the world. Each flashing species has its own pattern of light flashing, and males use the flash to attract females. The light itself can be yellow, green, or orange, and even the larvae can glow\u2014they use the light to tell predators they are not tasty. On a dark campsite night, that flashing code is the whole conversation.",
           "clues": [
             {
               "n": "2,000+",
@@ -1633,7 +1653,7 @@
             {
               "n": "21",
               "u": "days an adult lives, at most",
-              "d": "An adult lives only 1 to 3 weeks \u2014 21 days at most."
+              "d": "An adult lives only 1 to 3 weeks\u201421 days at most."
             },
             {
               "n": "6",
@@ -1643,7 +1663,7 @@
             {
               "n": "3",
               "u": "colors their light can be",
-              "d": "Their light can be yellow, green, or orange \u2014 the cold glow of fireflies."
+              "d": "Their light can be yellow, green, or orange\u2014the cold glow of fireflies."
             }
           ]
         },
@@ -1658,7 +1678,7 @@
           "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Pennsylvania_-_Delaware_Water_Gap_-_Appalachian_Trail_-_White_Blaze.jpg/1280px-Pennsylvania_-_Delaware_Water_Gap_-_Appalachian_Trail_-_White_Blaze.jpg",
           "imgCredit": "Photo: C. G. P. Grey, CC BY 2.0, via Wikimedia Commons",
           "imgAlt": "A white rectangular blaze painted on a tree along the trail.",
-          "story": "The Appalachian Trail is described by its conservancy as the world's longest hiking-only footpath, and it is marked the whole way for daylight travel with white blazes \u2014 rectangles of white paint 2 inches wide and 6 inches high. Hiking the entire trail within 12 months or less makes a thru-hiker; finishing it over multiple years makes a section hiker, and either way, anyone who completes it is a \"2,000-miler.\"",
+          "story": "The Appalachian Trail is described by its conservancy as the world's longest hiking-only footpath, and it is marked the whole way for daylight travel with white blazes\u2014rectangles of white paint 2 inches wide and 6 inches high. Hiking the entire trail within 12 months or less makes a thru-hiker; finishing it over multiple years makes a section hiker, and either way, anyone who completes it is a \"2,000-miler.\"",
           "clues": [
             {
               "n": "14",
@@ -1683,7 +1703,7 @@
             {
               "n": "2,198.6",
               "u": "miles long, its official length as of 2027",
-              "d": "It runs 2,198.6 miles from Springer Mountain in Georgia to Katahdin in Maine \u2014 the Appalachian Trail."
+              "d": "It runs 2,198.6 miles from Springer Mountain in Georgia to Katahdin in Maine\u2014the Appalachian Trail."
             }
           ]
         },
@@ -1699,7 +1719,7 @@
           "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/ESO_-_Milky_Way.jpg/1920px-ESO_-_Milky_Way.jpg",
           "imgCredit": "Photo: ESO / S. Brunier, CC BY 4.0, via Wikimedia Commons",
           "imgAlt": "The plane of the Milky Way galaxy cutting a luminous band across the night sky.",
-          "story": "The Milky Way is a spiral galaxy. Our solar system sits 26,000 light-years from its center, and most of its stars are thought to host their own families of planets. Its name comes from how it looks from a dark place on Earth: NASA says we call it the Milky Way because it appeared to ancient observers to be a milky band of light \u2014 like a cosmic roadway \u2014 stretching across the dark sky, which is why campers far from city lights see it best.",
+          "story": "The Milky Way is a spiral galaxy. Our solar system sits 26,000 light-years from its center, and most of its stars are thought to host their own families of planets. Its name comes from how it looks from a dark place on Earth: NASA says we call it the Milky Way because it appeared to ancient observers to be a milky band of light\u2014like a cosmic roadway\u2014stretching across the dark sky, which is why campers far from city lights see it best.",
           "clues": [
             {
               "n": "100,000",
@@ -1724,7 +1744,7 @@
             {
               "n": "3",
               "u": "other galaxies you can see with the unaided eye from inside it",
-              "d": "From inside it, only 3 other galaxies can be seen with the unaided eye \u2014 the Milky Way, our home galaxy."
+              "d": "From inside it, only 3 other galaxies can be seen with the unaided eye\u2014the Milky Way, our home galaxy."
             }
           ]
         },
@@ -1738,9 +1758,9 @@
             "Office Party / Happy Hour",
             "Just Because"
           ],
-          "img": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Champagne_flute_and_bottle.jpg",
-          "imgCredit": "Photo: Dan Kamminga, CC BY 2.0, via Wikimedia Commons",
-          "imgAlt": "A bottle beside a filled flute.",
+          "img": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Champagne_Veuve_Clicquot_Brut.jpg",
+          "imgCredit": "Photo: Oleg Yunakov, CC BY-SA 4.0, via Wikimedia Commons",
+          "imgAlt": "Rows of Veuve Clicquot bottles with yellow labels reading Champagne, Brut, and Reims, France.",
           "story": "True Champagne is the sparkling wine from one delimited region of France, and the scale behind a single midnight toast is enormous. Vines in production cover 34,200 hectares across 319 villages, worked by 16,460 growers and 410 houses. In 2025 those producers shipped 266,100,000 bottles, for a turnover of 5.7 billion euros, by the Comit\u00e9 Champagne's figures. France is still its largest single market, taking around 114,000,000 bottles in 2025, and the United States is its largest export market, with 26,500,000 bottles shipped there that year.",
           "clues": [
             {
@@ -1780,8 +1800,8 @@
           ],
           "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/John_Masey_Wright_-_John_Rogers_-_Robert_Burns_-_Auld_Lang_Syne_-_Original_Scan.tif/lossy-page1-1920px-John_Masey_Wright_-_John_Rogers_-_Robert_Burns_-_Auld_Lang_Syne_-_Original_Scan.tif.jpg",
           "imgCredit": "Historical engraving: John Masey Wright and John Rogers, public domain, via Wikimedia Commons",
-          "imgAlt": "A 19th-century engraving of three men at an inn table, clasping hands and raising glasses, with a woman standing beside them.",
-          "story": "The words are in Scots, attributed to Robert Burns, who first wrote them down in 1788 and said he took them from an old man's singing. The poem did not appear in print until 1796, in volume five of James Johnson's *Scots Musical Museum*, set at first to a different tune from the familiar one. In the 19th century it became part of Hogmanay, the Scottish New Year celebration, where singers stand in a circle holding hands. Canadian-born bandleader Guy Lombardo helped make it a New Year's Eve tradition in North America. His Royal Canadians played it at the turn of the year in broadcasts that began on December 31, 1929, and continued for more than 30 years \u2014 for a song whose lyrics never mention the new year once.",
+          "imgAlt": "A 19th-century engraving of two men clasping hands across an inn table with glasses raised, a third man between them and a woman standing beside them.",
+          "story": "The words are in Scots, attributed to Robert Burns, who first wrote them down in 1788 and said he took them from an old man's singing. The poem did not appear in print until 1796, in volume five of James Johnson's *Scots Musical Museum*, set at first to a different tune from the familiar one. In the 19th century it became part of Hogmanay, the Scottish New Year celebration, where singers stand in a circle holding hands. Canadian-born bandleader Guy Lombardo helped make it a New Year's Eve tradition in North America. His Royal Canadians played it at the turn of the year in broadcasts that began on December 31, 1929, and continued for more than 30 years\u2014for a song whose lyrics never mention the new year once.",
           "clues": [
             {
               "n": "1796",
@@ -1822,7 +1842,7 @@
           "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Fireworks_Expanding_Outward_in_the_Night_Sky.jpg/1920px-Fireworks_Expanding_Outward_in_the_Night_Sky.jpg",
           "imgCredit": "Photo: Jalfyn Benging, CC BY 4.0, via Wikimedia Commons",
           "imgAlt": "Fireworks bursting outward in all directions in the night sky.",
-          "story": "Fireworks began as a bang before they were ever a light. Around 200 BCE, bamboo tossed into a fire in China burst as the air trapped inside it heated and expanded. Around A.D. 800, an alchemist mixed sulfur, charcoal, and potassium nitrate while searching for eternal life, and the mixture caught fire instead \u2014 gunpowder, packed into bamboo and then paper, made the first true fireworks, thrown onto a fire to scare evil spirits or celebrate weddings and births. Color came much later. On America's first Fourth of July celebration in 1777 the display was largely one color, orange-yellow, and modern colored fireworks did not emerge until the 1830s, when Italian pyrotechnicians added metals such as strontium and barium. The record end of the craft is just as long in the making: the largest aerial shell ever fired weighed 2,797 pounds, flew 2,200 feet above Steamboat Springs, Colorado, and took its team seven years to develop.",
+          "story": "Fireworks began as a bang before they were ever a light. Around 200 BCE, bamboo tossed into a fire in China burst as the air trapped inside it heated and expanded. Around A.D. 800, an alchemist mixed sulfur, charcoal, and potassium nitrate while searching for eternal life, and the mixture caught fire instead\u2014gunpowder, packed into bamboo and then paper, made the first true fireworks, thrown onto a fire to scare evil spirits or celebrate weddings and births. Color came much later. On America's first Fourth of July celebration in 1777 the display was largely one color, orange-yellow, and modern colored fireworks did not emerge until the 1830s, when Italian pyrotechnicians added metals such as strontium and barium. The record end of the craft is just as long in the making: the largest aerial shell ever fired weighed 2,797 pounds, flew 2,200 feet above Steamboat Springs, Colorado, and took its team seven years to develop.",
           "clues": [
             {
               "n": "2,000",
@@ -1932,6 +1952,13 @@
           ]
         }
       ];
+      // Occasion bank sizes, computed from the bank itself: an occasion
+      // needs at least 5 entries to be playable; smaller banks are "Soon".
+      OCCASIONS.forEach(function(occ){
+        occ.count = PUZZLES.filter(function(p){ return p.occasions.indexOf(occ.name) !== -1; }).length;
+        occ.live = occ.count >= 5;
+      });
+
       // ---------- State ----------
       var state = {
         occasion: null,
@@ -1953,7 +1980,12 @@
         carryBench: {},       // benches earned on clue 5—applied to clue 1 of the NEXT puzzle
         sdActive: false,      // sudden-death tiebreaker in progress
         sdTeams: [],          // team indices still alive in sudden death
-        sdWinner: -1
+        sdWinner: -1,
+        sessionCode: "",      // 4-letter code seeding this session's shuffle
+        rng: null,            // the session's seeded PRNG (the host sheet replays it)
+        dealtCount: 0,        // puzzles dealt this session, across all games
+        puzzleNos: [],        // session number of each puzzle in the current batch
+        peekEnabled: false    // host peek button, turned on at setup
       };
       var pendingAction = null; // what runs if the host confirms a new game
       var timer = null, timerDeadline = 0, timerTeam = -1, hardStop = null, timerFlashed = false;
@@ -1961,6 +1993,49 @@
       function $(id){ return document.getElementById(id); }
       function pts(){ return 5 - state.clueIdx; }
       function fmt(n){ return (n < 0 ? "\u2212" + Math.abs(n) : "" + n); }
+
+      // ---------- Session code + seeded shuffle ----------
+      // One seeded PRNG drives the whole session's dealing, so the host
+      // sheet (namethatthing.org/out-loud/host) can replay the exact deal
+      // order from the 4-letter code alone: same seed, same shuffles, same
+      // pops\u2014including reshuffles and sudden-death deals.
+      var CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+      function newSessionCode(){
+        var c = "";
+        for (var i = 0; i < 4; i++){ c += CODE_ALPHABET.charAt(Math.floor(Math.random() * CODE_ALPHABET.length)); }
+        return c;
+      }
+      function seedFromCode(code){
+        var h = 2166136261 >>> 0;
+        for (var i = 0; i < code.length; i++){ h ^= code.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return h >>> 0;
+      }
+      function mulberry32(seed){
+        var a = seed >>> 0;
+        return function(){
+          a = (a + 0x6D2B79F5) >>> 0;
+          var t = a;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function startSession(){
+        state.sessionCode = newSessionCode();
+        state.rng = mulberry32(seedFromCode(state.sessionCode));
+        state.bank = null;
+        state.bankOccasion = null;
+        state.dealtCount = 0;
+        state.puzzleNos = [];
+        syncSessionCode();
+      }
+      function sessionRand(){
+        return state.rng ? state.rng() : Math.random();
+      }
+      function syncSessionCode(){
+        var s = $("session-code-setup"); if (s){ s.textContent = state.sessionCode; }
+        var m = $("session-code-menu"); if (m){ m.textContent = state.sessionCode; }
+      }
 
       function show(id){
         ["screen-occasion","screen-teams","screen-game","screen-reveal","screen-final"].forEach(function(s){
@@ -1975,7 +2050,7 @@
           return !state.occasion || p.occasions.indexOf(state.occasion.name) !== -1;
         });
         for (var i = bank.length - 1; i > 0; i--){
-          var j = Math.floor(Math.random() * (i + 1));
+          var j = Math.floor(sessionRand() * (i + 1));
           var tmp = bank[i]; bank[i] = bank[j]; bank[j] = tmp;
         }
         return bank;
@@ -2000,6 +2075,10 @@
           }
           batch.push(state.bank.pop());
         }
+        state.puzzleNos = batch.map(function(){
+          state.dealtCount += 1;
+          return state.dealtCount;
+        });
         state.bankFresh = false;
         state.dealNote = reshuffled ? "You've played every puzzle here, so they've been reshuffled. Some repeats ahead!" : "";
         return batch;
@@ -2036,12 +2115,13 @@
       }
 
       function pickOccasion(occ){
-        if (!state.occasion || state.occasion.name !== occ.name){
-          state.bank = null; // a new occasion deals from its own bank
-        }
+        // Picking an occasion starts a new session: fresh code, fresh
+        // seeded bank, numbering back to 1, so the host sheet, given
+        // this code and occasion, replays this session exactly.
         state.occasion = occ;
-        state.puzzleCount = occ.def || 10;
-        syncPuzzleSeg();
+        startSession();
+        state.puzzleCount = defaultPuzzleCount(occ);
+        renderPuzzleSeg();
         // Date Night is locked to 2 teams: force the count and hide
         // the 2/3 toggle on the setup screen. Other occasions show it.
         if (occ.name === "Date Night" && state.teamCount !== 2){ setTeamCount(2); }
@@ -2080,18 +2160,45 @@
         }
       }
 
-      // ---------- Puzzle count (setup): 5 · 10 · 15 ----------
-      function syncPuzzleSeg(){
-        [5, 10, 15].forEach(function(n){
-          $("seg-p" + n).classList.toggle("on", state.puzzleCount === n);
+      // ---------- Puzzle count (setup) ----------
+      // A game never deals more puzzles than the occasion's bank holds.
+      // Banks of 10 or more offer the standard lengths; smaller banks
+      // offer 5 and the whole bank ("All 6"), defaulting to the bank.
+      function puzzleOptions(){
+        var n = state.occasion ? (state.occasion.count || 0) : 0;
+        var opts = [];
+        if (n >= 10){
+          [5, 10, 15].forEach(function(v){ if (v <= n){ opts.push({ value: v, label: "" + v }); } });
+          if (n <= 15 && (!opts.length || opts[opts.length - 1].value !== n)){
+            opts.push({ value: n, label: "All " + n });
+          }
+        } else if (n >= 5){
+          if (n > 5){ opts.push({ value: 5, label: "5" }); }
+          opts.push({ value: n, label: "All " + n });
+        }
+        return opts;
+      }
+      function defaultPuzzleCount(occ){
+        var n = occ.count || 0;
+        if (n >= 5 && n < 10){ return n; }
+        return Math.min(occ.def || 10, n || (occ.def || 10));
+      }
+      function renderPuzzleSeg(){
+        var seg = $("puzzle-seg");
+        if (!seg){ return; }
+        seg.innerHTML = "";
+        puzzleOptions().forEach(function(o){
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = o.label;
+          if (o.value === state.puzzleCount){ b.classList.add("on"); }
+          b.addEventListener("click", function(){
+            state.puzzleCount = o.value;
+            renderPuzzleSeg();
+          });
+          seg.appendChild(b);
         });
       }
-      [5, 10, 15].forEach(function(n){
-        $("seg-p" + n).addEventListener("click", function(){
-          state.puzzleCount = n;
-          syncPuzzleSeg();
-        });
-      });
 
       $("seg-2").addEventListener("click", function(){ setTeamCount(2); });
       $("seg-3").addEventListener("click", function(){ setTeamCount(3); });
@@ -2120,6 +2227,9 @@
         state.sdActive = false;
         state.sdTeams = [];
         state.sdWinner = -1;
+        if (state.occasion && state.occasion.count){
+          state.puzzleCount = Math.min(state.puzzleCount, state.occasion.count);
+        }
         state.puzzles = dealBatch(state.puzzleCount);
         state.puzzleIdx = 0;
         beginPuzzle();
@@ -2144,6 +2254,8 @@
         state.calledTeam = -1;
         state.lastResult = null;
         stopTimer();
+        $("peek-wrap").classList.toggle("hidden", !state.peekEnabled);
+        $("peek-btn").textContent = "Host only: hold to peek";
         $("help-panel").classList.add("hidden");
         $("help-btn").setAttribute("aria-expanded", "false");
         $("menu-panel").classList.add("hidden");
@@ -2228,8 +2340,8 @@
           var old = $("team-name-" + k);
           if (old){ old.value = ""; }
         }
-        state.puzzleCount = state.occasion ? (state.occasion.def || 10) : 10;
-        syncPuzzleSeg();
+        state.puzzleCount = state.occasion ? defaultPuzzleCount(state.occasion) : 10;
+        renderPuzzleSeg();
         renderTeamRows();
         state.puzzles = [];
         state.puzzleIdx = 0;
@@ -2348,9 +2460,9 @@
           if (!next || (state.occasion && next.name === state.occasion.name)){ renderControls(); return; }
           askNewGame(function(){
             state.occasion = next;
-            state.bank = null;
-            state.puzzleCount = next.def || 10;
-            syncPuzzleSeg();
+            startSession();
+            state.puzzleCount = defaultPuzzleCount(next);
+            renderPuzzleSeg();
             if (next.name === "Date Night"){
               // Locked to 2 teams: drop any third team.
               state.teamCount = 2;
@@ -2369,13 +2481,13 @@
         lab3.textContent = "Puzzles";
         rowPuz.appendChild(lab3);
         rowPuz.appendChild(ctrlSeg("Puzzles in this game",
-          [{ value: 5, label: "5" }, { value: 10, label: "10" }, { value: 15, label: "15" }],
+          puzzleOptions(),
           state.puzzleCount,
           function(n){
             if (n === state.puzzleCount){ return; }
             askNewGame(function(){
               state.puzzleCount = n;
-              syncPuzzleSeg();
+              renderPuzzleSeg();
               startGame();
             });
           }));
@@ -2474,6 +2586,7 @@
           dot.className = "cdot" + (d <= state.clueIdx ? " on" : "");
           dots.appendChild(dot);
         }
+        $("session-line").textContent = "Session " + state.sessionCode + " \u00B7 Puzzle #" + (state.puzzleNos[state.puzzleIdx] || "\u2013");
         var numEl = $("clue-num");
         numEl.textContent = clue.n;
         numEl.style.fontSize = "";
@@ -2823,6 +2936,24 @@
         beginPuzzle();
       });
       $("change-btn").addEventListener("click", function(){ show("screen-occasion"); });
+
+      // ---------- Host peek ----------
+      $("peek-toggle").addEventListener("change", function(){
+        state.peekEnabled = this.checked;
+      });
+      (function(){
+        var btn = $("peek-btn"), label = "Host only: hold to peek";
+        function showAnswer(){
+          var p = state.puzzles[state.puzzleIdx];
+          if (p){ btn.textContent = p.answer; }
+        }
+        function hideAnswer(){ btn.textContent = label; }
+        btn.addEventListener("pointerdown", function(e){ e.preventDefault(); showAnswer(); });
+        btn.addEventListener("pointerup", hideAnswer);
+        btn.addEventListener("pointerleave", hideAnswer);
+        btn.addEventListener("pointercancel", hideAnswer);
+        btn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+      })();
 
       // ---------- Menu + help toggles ----------
       $("menu-btn").addEventListener("click", function(){
