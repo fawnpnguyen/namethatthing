@@ -60,7 +60,7 @@
   <body>
     <main>
       <h1>Host sheet</h1>
-      <p class="lede">Enter the 4-letter session code from the game screen, pick the occasion, and this page lists the answers in the exact order the game deals them—numbered to match the game screen, across games, reshuffles, and sudden death. Keep this on the host's phone, away from the players.</p>
+      <p class="lede">Enter the 4-character session code from the game screen, pick the occasion, and this page lists the answers in the exact order the game deals them—numbered to match the game screen, across games, reshuffles, and sudden death. Keep this on the host's phone, away from the players.</p>
 
       <div class="field">
         <label for="code">Session code</label>
@@ -149,12 +149,20 @@
             });
             var sel = $("occ");
             sel.innerHTML = "";
-            Object.keys(counts).sort(function(a, b){ return counts[b] - counts[a]; }).forEach(function(name){
-              var opt = document.createElement("option");
-              opt.value = name;
-              opt.textContent = name + " (" + counts[name] + ")";
-              sel.appendChild(opt);
-            });
+            var placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = "Pick the occasion";
+            sel.appendChild(placeholder);
+            Object.keys(counts)
+              .filter(function(name){ return counts[name] >= 5; })
+              .sort(function(a, b){ return counts[b] - counts[a]; })
+              .forEach(function(name){
+                var opt = document.createElement("option");
+                opt.value = name;
+                opt.textContent = name + " (" + counts[name] + ")";
+                sel.appendChild(opt);
+              });
+            sel.value = "";
           })
           .catch(function(){
             fail("Could not load the puzzle bank from the game page. Check your connection and reload.");
@@ -166,7 +174,7 @@
         var code = $("code").value.trim().toUpperCase();
         var occ = $("occ").value;
         if (!PUZZLES){ fail("The bank is still loading—try again in a moment."); return; }
-        if (code.length !== 4){ fail("Enter the 4-letter session code from the game screen."); return; }
+        if (code.length !== 4){ fail("Enter the 4-character session code from the game screen."); return; }
         if (!occ){ fail("Pick the occasion being played."); return; }
         $("err").classList.add("hidden");
         var bank = PUZZLES.filter(function(p){ return p.occasions.indexOf(occ) !== -1; });
@@ -193,6 +201,11 @@
       $("go").addEventListener("click", showAnswers);
       $("code").addEventListener("keydown", function(e){ if (e.key === "Enter"){ showAnswers(); } });
       $("occ").addEventListener("change", function(){
+        if (!$("occ").value){
+          $("results").classList.add("hidden");
+          $("err").classList.add("hidden");
+          return;
+        }
         if ($("code").value.trim().length === 4){ showAnswers(); }
       });
 
