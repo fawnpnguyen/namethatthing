@@ -470,7 +470,7 @@
             <p><strong>How to host:</strong> tap their score card at the top the moment they raise a hand. The card's border is their 5-second clock: thick and full in their color, it drains as time runs out, and an empty ring means a freeze.</p>
             <p>Tap ✓ if they name it in time, ✗ if they're wrong. A plain wrong guess costs the points and benches that team for the next clue. Then it's hands-up again for everyone else, at normal risk. Miss on clue 5 and the bench carries over to clue 1 of the next puzzle. If the clock runs out, that's a freeze: it counts as wrong with the full deduction, the same as any wrong guess—then it's hands-up again for everyone else. Scores can go negative: there's no floor.</p>
             <p>Sudden death: no bench carries into it and no points are deducted during it. Only a correct guess ends it; if nobody names it, another sudden-death puzzle is dealt.</p>
-            <p><strong>Host answers:</strong> every session has a 4-letter code, shown on the setup screen and at the top of this menu. On your phone, open the host sheet (namethatthing.org/out-loud/host), enter the code, and pick the occasion: it lists the answers in the exact order they are dealt, numbered to match the game screen—across games, reshuffles, and sudden death.</p>
+            <p><strong>Host answers:</strong> every session has a 4-character code, shown on the setup screen and at the top of this menu. On your phone, open the host sheet (namethatthing.org/out-loud/host), enter the code, and pick the occasion: it lists the answers in the exact order they are dealt, numbered to match the game screen—across games, reshuffles, and sudden death.</p>
             <p><strong>Peek:</strong> if you turned on the host peek button at setup, it sits under the clue card. Press and hold “Host only: hold to peek” to see the answer; let go and it hides again. Leave it off when the game screen is shared with the room.</p>
           </div>
         </div>
@@ -554,11 +554,12 @@
       // with fewer than 5 entries shows as "Soon".
       var OCCASIONS = [
         { name: "Family Gathering", sub: "All ages, nothing edgy.", live: true, def: 10 },
-        { name: "Holidays", sub: "Thanksgiving through New Year's, all mixed up.", live: true, def: 10 },
+        { name: "Holiday Table", sub: "Thanksgiving, Christmas, Hanukkah.", live: true, def: 10 },
         { name: "Game Night", sub: "The hardcore adult bank.", live: true, def: 10 },
         { name: "Sleepover / Teen Hangout", sub: "Ages 13\u201317.", live: true, def: 10 },
         { name: "Office Party / Happy Hour", sub: "The staff meeting, after hours and looser.", live: true, def: 10 },
         { name: "Date Night", sub: "Two teams. One couch.", live: true, def: 10 },
+        { name: "New Year's Eve", sub: "Ring in the new year, clue by clue.", live: true, def: 10 },
         { name: "Just Because", sub: "A gathering of friends or soon\u2011to\u2011be friends.", live: true, def: 10 },
         { name: "Game Day", sub: "Loud room, short attention spans, back\u2011to\u2011back games.", live: true, def: 10 },
         { name: "Camping", sub: "Around the fire, no screens but this one.", live: true, def: 10 },
@@ -575,7 +576,7 @@
           "answer": "The Macy's Thanksgiving Day Parade",
           "occasions": [
             "Family Gathering",
-            "Holidays",
+            "Holiday Table",
             "Car Ride",
             "Staff Meeting",
             "Kids' Birthday Party",
@@ -583,6 +584,9 @@
             "Date Night",
             "Just Because"
           ],
+          "img": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Macys-parade-1979.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+          "imgCredit": "Photo: Jon Harder, CC BY 2.5, via Wikimedia Commons",
+          "imgAlt": "Giant parade balloons—a turkey and a flying character—float over a crowded Manhattan avenue in the 1979 Macy's Thanksgiving Day Parade, beneath a Mamma Leone's billboard.",
           "story": "The parade began in 1924 as a holiday procession for Macy's employees, and it has marched almost every year since\u2014it was canceled only in 1942, 1943, and 1944, during World War II. The giant balloons joined in 1927 and became the stars. By the 98th parade in 2024, the lineup had grown to 17 featured character balloons and 22 floats, carried down the route by more than 5,000 volunteers, with about 3.5 million people watching live in New York and more than 30 million watching the broadcast.",
           "clues": [
             {
@@ -617,12 +621,15 @@
           "answer": "The Butterball Turkey Talk-Line",
           "occasions": [
             "Family Gathering",
-            "Holidays",
+            "Holiday Table",
             "Car Ride",
             "Staff Meeting",
             "Office Party / Happy Hour",
             "Just Because"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Preparing_Thanksgiving_Turkey_%281964%29.jpg/1280px-Preparing_Thanksgiving_Turkey_%281964%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: GarlandFamily, CC BY-SA 4.0, via Wikimedia Commons",
+          "imgAlt": "Two women check a roasting turkey in an oven in a 1964 kitchen while a small white dog watches.",
           "story": "Every November, the same panic returns to American kitchens: the turkey is still frozen, the turkey is too big for the oven, the turkey is in the oven and something looks wrong. Since November 1981, help has been one phone call away. The Talk-Line grew from 6 home economists answering 11,000 questions in its first season to more than 50 experts answering more than 100,000 questions each season in the United States and Canada. The 2026 season is its 45th year of talking hosts through Thanksgiving.",
           "clues": [
             {
@@ -657,7 +664,7 @@
           "answer": "Cranberries",
           "occasions": [
             "Family Gathering",
-            "Holidays",
+            "Holiday Table",
             "Camping",
             "Car Ride",
             "Kids' Birthday Party",
@@ -665,6 +672,9 @@
             "Office Party / Happy Hour",
             "Just Because"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Cranberrys_beim_Ernten.jpeg/1280px-Cranberrys_beim_Ernten.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: Keith Weller, USDA-ARS, public domain, via Wikimedia Commons",
+          "imgAlt": "Workers wade through a flooded cranberry bog, corralling floating red berries toward a harvest conveyor.",
           "story": "Cranberries are measured by the barrel, and one barrel holds exactly 100 pounds. The United States crop forecast for 2025 was 8.13 million barrels, with Wisconsin\u2014first among cranberry states since 1994\u2014growing about 60 percent of it. The berries are versatile out of all proportion to their size: about 200 fill one can of sauce, and it takes more than 4,000 berries to produce a single gallon of juice.",
           "clues": [
             {
@@ -699,13 +709,16 @@
           "answer": "The world's largest pumpkin pie",
           "occasions": [
             "Family Gathering",
-            "Holidays",
+            "Holiday Table",
             "Car Ride",
             "Kids' Birthday Party",
             "Staff Meeting",
             "Office Party / Happy Hour",
             "Just Because"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/2019-11-28_14_24_28_A_pumpkin_pie_laid_out_for_Thanksgiving_Dinner_in_the_Parkway_Village_section_of_Ewing_Township%2C_Mercer_County%2C_New_Jersey.jpg/1280px-2019-11-28_14_24_28_A_pumpkin_pie_laid_out_for_Thanksgiving_Dinner_in_the_Parkway_Village_section_of_Ewing_Township%2C_Mercer_County%2C_New_Jersey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: Famartin, CC BY-SA 4.0, via Wikimedia Commons",
+          "imgAlt": "A whole pumpkin pie with a crimped crust, in a clear tray on a red plaid Thanksgiving tablecloth.",
           "story": "On September 25, 2010, at the New Bremen Pumpkinfest in New Bremen, Ohio, the New Bremen Giant Pumpkin Growers baked a pie that needed 1,212 pounds of canned pumpkin, 2,796 eggs, and 525 pounds of sugar. It was not their first record: the same growers had set the mark in 2005 with a 2,020-pound pie, then came back five years later and nearly doubled it. The 2010 pie still holds the Guinness World Records title.",
           "clues": [
             {
@@ -740,7 +753,7 @@
           "answer": "The Detroit Lions' Thanksgiving Day game",
           "occasions": [
             "Family Gathering",
-            "Holidays",
+            "Holiday Table",
             "Game Day",
             "Car Ride",
             "Game Night",
@@ -749,6 +762,9 @@
             "Date Night",
             "Just Because"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Detroit_December_2025_04_%28Ford_Field%29.jpg/1280px-Detroit_December_2025_04_%28Ford_Field%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: Michael Barera, CC BY-SA 4.0, via Wikimedia Commons",
+          "imgAlt": "Ford Field in Detroit at night, its brick facade lit up, with a giant mural of Lions players above the entrance.",
           "story": "In 1934, Detroit radio executive George A. Richards bought the Portsmouth, Ohio, Spartans for $8,000, moved them to Detroit as the Lions, and put his new team on the field on Thanksgiving to draw a crowd. It worked beyond the plan: the Lions came into that first game with a 10\u20131 record, the tickets sold out two weeks early, and the broadcast went out on 94 stations. A promotion became the oldest Thanksgiving tradition in the NFL\u2014the Lions have hosted on the holiday every year since 1945. The game went missing for six seasons, from 1939 to 1944.",
           "clues": [
             {
@@ -787,6 +803,9 @@
             "Game Night",
             "Car Ride"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Fus%C3%A9e_V2.jpg/1280px-Fus%C3%A9e_V2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: AElfwine, CC BY-SA 3.0, via Wikimedia Commons",
+          "imgAlt": "A V-2 rocket in black-and-white markings standing on an outdoor display stand, with trees and blue sky behind it.",
           "story": "A young reporter and his small white dog made their debut on January 10, 1929, in a Belgian newspaper supplement, and the first album followed in 1930. The series grew to 24 albums, the last one left unfinished, and it has been translated into more than 110 languages with more than 270 million copies sold. Its most famous leap came in 1954, when its heroes walked on the Moon in print\u201415 years before a real astronaut did it.",
           "clues": [
             {
@@ -825,6 +844,9 @@
             "Kids' Birthday Party",
             "Car Ride"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/H%C3%B4tel_Sidi_Driss%2C_Starwars%2C_Tunisie%2C_20220325_140635.jpg/1280px-H%C3%B4tel_Sidi_Driss%2C_Starwars%2C_Tunisie%2C_20220325_140635.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: Habib M'henni, CC BY-SA 4.0, via Wikimedia Commons",
+          "imgAlt": "Looking through a curved, tile-lined archway into the sunken whitewashed courtyard of the Hotel Sidi Driss in Matmata, Tunisia.",
           "story": "George Lucas created a space saga that opened in 1977 and grew into nine main films across three trilogies. The first film alone won six Academy Awards. In 2012 the saga changed hands when Disney bought Lucasfilm, the company Lucas founded, in a deal valued at 4.05 billion dollars\u2014and the films kept coming.",
           "clues": [
             {
@@ -862,6 +884,9 @@
             "Date Night",
             "Family Gathering"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Bullwhip-001.jpg/1280px-Bullwhip-001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: puuikibeach, CC BY 2.0, via Wikimedia Commons",
+          "imgAlt": "A coiled brown leather bullwhip with a braided handle resting on a wooden table.",
           "story": "An archaeologist races rivals to a lost golden chest, and the adventure that opened in 1981 became the highest-grossing film of its year. It earned eight Academy Award nominations and won four, plus a special award for sound effects editing, and four more films followed it\u2014five in the series in all\u2014while its opening temple chase, ending with a 12-foot boulder, became the scene every adventure film after it had to live up to.",
           "clues": [
             {
@@ -899,6 +924,9 @@
             "Office Party / Happy Hour",
             "Bachelor / Bachelorette"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Savoca%2C_Bar_Vitelli.JPG/1280px-Savoca%2C_Bar_Vitelli.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: Pan Peter12, public domain, via Wikimedia Commons",
+          "imgAlt": "The vine-covered stone building of Bar Vitelli in Savoca, Sicily, with flowering bushes and a cobbled street in front.",
           "story": "Francis Ford Coppola directed the first film in 1972, co-adapting Mario Puzo's 1969 novel, and it won three Academy Awards including Best Picture. The second film, in 1974, won Best Picture too\u2014the first sequel ever to do it. The third film, in 1990, was nominated for Best Picture, making this a series of three films in which every single one was nominated for the Academy's top prize, and two of them won it.",
           "clues": [
             {
@@ -933,11 +961,14 @@
           "answer": "The first Thanksgiving",
           "occasions": [
             "Family Gathering",
-            "Holidays",
+            "Holiday Table",
             "Car Ride",
             "Staff Meeting",
             "Just Because"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Plymouth_Rock_May_1975.jpg/1280px-Plymouth_Rock_May_1975.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: Family photos of Infrogmation, CC BY-SA 4.0, via Wikimedia Commons",
+          "imgAlt": "A close-up of Plymouth Rock, a gray boulder with the year 1620 carved into its surface.",
           "story": "In the fall of 1621, the English colonists at Plymouth held a harvest feast, and the Wampanoag leader Massasoit arrived with about ninety men. For three days the two groups\u2014allies under a treaty signed that spring\u2014feasted together, and the Wampanoag hunters brought five deer to add to the table. Nobody at the feast called it Thanksgiving; the colonist Edward Winslow described it in a single paragraph, and that paragraph is nearly everything the written record holds about the gathering later known as the first Thanksgiving.",
           "clues": [
             {
@@ -973,8 +1004,11 @@
           "occasions": [
             "Family Gathering",
             "Kids' Birthday Party",
-            "Holidays"
+            "Holiday Table"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Christmas_Tree_Farm_%28140428159%29.jpeg/1280px-Christmas_Tree_Farm_%28140428159%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: J Doll, CC BY 3.0, via Wikimedia Commons",
+          "imgAlt": "Rows of young evergreen Christmas trees growing in neat lines on a sunny hillside tree farm.",
           "story": "Between 25 and 30 million natural Christmas trees are sold in the United States each year, and every one of them started years earlier on a farm. Growers plant one to three seedlings for every tree harvested, so the rows a family walks at a tree farm hold trees at every age at once\u2014this year's living-room tree, and the trees for Christmases most of a decade away.",
           "clues": [
             {
@@ -1010,8 +1044,11 @@
           "occasions": [
             "Family Gathering",
             "Kids' Birthday Party",
-            "Holidays"
+            "Holiday Table"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/One_Horse_Austrian_Open_Sleigh_Rides_Nestlenook_Farm.jpg/1280px-One_Horse_Austrian_Open_Sleigh_Rides_Nestlenook_Farm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: EgorovaSvetlana, CC BY-SA 4.0, via Wikimedia Commons",
+          "imgAlt": "A white horse in harness, hitched to an open sleigh, standing in snow at night in front of a lighted inn.",
           "story": "James Lord Pierpont wrote a winter sleighing song that was first performed in Boston in 1857 and got its famous title in 1859. Choirs took it up in the 1860s and 1870s, and it grew into a Christmas standard decades after it was written. Its strangest performance came on December 16, 1965, when astronauts Wally Schirra and Tom Stafford played it aboard Gemini 6 on a tiny harmonica and five small bells\u2014the first song ever played in space. Schirra and Stafford donated the instruments to the Smithsonian in 1967.",
           "clues": [
             {
@@ -1047,8 +1084,11 @@
           "occasions": [
             "Family Gathering",
             "Kids' Birthday Party",
-            "Holidays"
+            "Holiday Table"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Grey_partridge_%28Perdix_perdix%29_2022.jpg/1280px-Grey_partridge_%28Perdix_perdix%29_2022.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: TRinaud, CC BY 4.0, via Wikimedia Commons",
+          "imgAlt": "Grey partridges—an adult and small chicks—standing in tall green grass.",
           "story": "The carol is a counting song that outgrew itself: sing every verse in full and the gifts pile up to 364, including 40 gold rings\u2014five rings arriving on eight different days. Since 1984, PNC Bank has priced the whole list every year as its Christmas Price Index. In 2025 the index stood in its 42nd year: one set of the gifts cost $51,476, and buying all 364 gifts as the verses repeat cost $218,543, the \"True Cost of Christmas.\"",
           "clues": [
             {
@@ -1084,8 +1124,11 @@
           "occasions": [
             "Family Gathering",
             "Kids' Birthday Party",
-            "Holidays"
+            "Holiday Table"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Hanukias_20161228_210113739_HDR.jpg/1280px-Hanukias_20161228_210113739_HDR.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: טבעת-זרם, CC BY-SA 4.0, via Wikimedia Commons",
+          "imgAlt": "A nine-branch hanukkiah with six blue and white candles lit, standing on foil on a table.",
           "story": "In the second century B.C., the Maccabees rededicated the Second Temple in Jerusalem and found one small supply of pure oil, enough for a single day. The oil burned for eight days, and the festival built on that miracle still runs on light and oil: families light one more candle each night for eight nights, spin a four-sided top called a dreidel, and eat foods fried in oil, including latkes and jelly donuts.",
           "clues": [
             {
@@ -1120,7 +1163,8 @@
           "answer": "The Times Square New Year's Eve ball drop",
           "occasions": [
             "Family Gathering",
-            "Holidays",
+            "Holiday Table",
+            "New Year's Eve",
             "Game Night"
           ],
           "img": "https://upload.wikimedia.org/wikipedia/commons/f/f3/One_Times_Square_New_Year%27s_Ball.jpg",
@@ -1165,6 +1209,9 @@
             "Car Ride",
             "Just Because"
           ],
+          "img": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Elephant_calf_suckling_from_mother%2C_North_West_Province_%286253211894%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+          "imgCredit": "Photo: South African Tourism, CC BY 2.0, via Wikimedia Commons",
+          "imgAlt": "A baby elephant nursing beside its much larger mother in dry savanna grass.",
           "story": "A baby elephant arrives after the longest wait and still has to move fast: it stands within minutes, walks within one to two hours, and joins the herd within two days. Mothers, aunts, sisters, and the matriarch stay in almost constant contact with the calf, the herd slows its pace so the young can keep up, and calves are not completely weaned until they are over two years old.",
           "clues": [
             {
@@ -1204,6 +1251,9 @@
             "Car Ride",
             "Just Because"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Newborn_feet_nestled_gently_in_a_parent%27s_hand_highlighting_the_bond_of_love_and_care_at_home.jpg/1280px-Newborn_feet_nestled_gently_in_a_parent%27s_hand_highlighting_the_bond_of_love_and_care_at_home.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: Shixart1985, CC BY 2.0, via Wikimedia Commons",
+          "imgAlt": "A newborn baby's tiny feet resting in the open palm of a parent's hand.",
           "story": "A newborn arrives with equipment that changes fast. The baby is born with about 10,000 taste buds and close to 300 bones, sleeps up to around 18 hours a day in short stretches, and grows so quickly that by 5 months many babies have doubled their birth weight. As the child grows, bones fuse and harden until the adult skeleton settles at 206 bones.",
           "clues": [
             {
@@ -1243,6 +1293,9 @@
             "Car Ride",
             "Just Because"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Bei_Bei_--_Panda_Cub_at_the_National_Zoo_NW_Washington_DC_November_2017.jpg/1280px-Bei_Bei_--_Panda_Cub_at_the_National_Zoo_NW_Washington_DC_November_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: Ron Cogswell, CC BY 2.0, via Wikimedia Commons",
+          "imgAlt": "A young giant panda cub munching bamboo leaves in close-up, its black-and-white face filling the frame.",
           "story": "A giant panda cub is born pink, hairless, and blind, weighing 3 to 5 ounces\u2014about the size of a stick of butter and 1/900th the size of its mother. Then the growth catches up: the National Zoo's Xiao Qi Ji weighed just under 1.5 pounds at 3 weeks old and 60 pounds by his first birthday.",
           "clues": [
             {
@@ -1282,6 +1335,9 @@
             "Car Ride",
             "Just Because"
           ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Duck_to_Duck_-_Flickr_-_frielp.jpg/1280px-Duck_to_Duck_-_Flickr_-_frielp.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "imgCredit": "Photo: frielp, CC BY 2.0, via Wikimedia Commons",
+          "imgAlt": "Two yellow rubber ducks face to face in close-up against a bright blue background.",
           "story": "Rubber toys first appeared in the late 1880s, the duck became the iconic floating bath toy by the 1940s, and in 2013 it became a Hall of Famer. Collectors took it further still: Charlotte Lee began collecting in 1996, held the world record from a first official count of 1,439 unique ducks in 2003, and reached 12,209 unique ducks in the count of November 6, 2026. At the other end of the scale, the traveling \"Mama Duck\" inflatable stands 61 feet tall, with a 10-foot baby duck in tow.",
           "clues": [
             {
@@ -1322,6 +1378,9 @@
             "Car Ride",
             "Just Because"
           ],
+          "img": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Comfort_and_Pampers_Disposable_Diapers.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+          "imgCredit": "Photo: ParentingPatch, CC BY-SA 3.0, via Wikimedia Commons",
+          "imgAlt": "Store shelves stacked high with green and yellow packages of disposable diapers.",
           "story": "Marion Donovan, frustrated by washing cloth diapers, clothing, and bedsheets, cut up a shower curtain and sewed a waterproof diaper cover, then rebuilt it in parachute cloth with snaps instead of safety pins and an insert for an absorbent panel. She called it the \"Boater.\" Saks Fifth Avenue began selling Boaters in 1949 to instant success, her patent followed in 1951, and she sold the company and rights for $1 million. Her next idea, a disposable diaper of absorbent paper, was ignored\u2014until Pampers mass-produced the idea in 1961. She was inducted into the National Inventors Hall of Fame in 2015.",
           "clues": [
             {
@@ -1750,7 +1809,7 @@
           "id": "in5-champagne",
           "answer": "Champagne",
           "occasions": [
-            "Holidays",
+            "New Year's Eve",
             "Bachelor / Bachelorette",
             "Date Night",
             "Office Party / Happy Hour",
@@ -1792,8 +1851,9 @@
           "id": "in5-auld-lang-syne",
           "answer": "\"Auld Lang Syne\"",
           "occasions": [
+            "New Year's Eve",
             "Family Gathering",
-            "Holidays"
+            "Holiday Table"
           ],
           "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/John_Masey_Wright_-_John_Rogers_-_Robert_Burns_-_Auld_Lang_Syne_-_Original_Scan.tif/lossy-page1-1920px-John_Masey_Wright_-_John_Rogers_-_Robert_Burns_-_Auld_Lang_Syne_-_Original_Scan.tif.jpg",
           "imgCredit": "Historical engraving: John Masey Wright and John Rogers, public domain, via Wikimedia Commons",
@@ -1831,7 +1891,7 @@
           "id": "in5-fireworks",
           "answer": "Fireworks",
           "occasions": [
-            "Holidays",
+            "New Year's Eve",
             "Family Gathering",
             "Kids' Birthday Party",
             "Just Because"
@@ -1872,8 +1932,9 @@
           "id": "in5-rose-parade",
           "answer": "The Rose Parade",
           "occasions": [
+            "New Year's Eve",
             "Family Gathering",
-            "Holidays"
+            "Holiday Table"
           ],
           "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/%22Follow_Your_Dreams%22_float%2C_designed_by_the_Phoenix_Decorating_Company%2C_in_the_124th_Rose_Parade%2C_Pasadena%2C_California_LCCN2013631329.tif/lossy-page1-1920px-%22Follow_Your_Dreams%22_float%2C_designed_by_the_Phoenix_Decorating_Company%2C_in_the_124th_Rose_Parade%2C_Pasadena%2C_California_LCCN2013631329.tif.jpg",
           "imgCredit": "Photo: Carol M. Highsmith, public domain, via Wikimedia Commons (Library of Congress, Carol M. Highsmith Archive)",
@@ -1911,8 +1972,9 @@
           "id": "in5-twelve-grapes",
           "answer": "The Twelve Grapes",
           "occasions": [
+            "New Year's Eve",
             "Family Gathering",
-            "Holidays"
+            "Holiday Table"
           ],
           "img": "https://upload.wikimedia.org/wikipedia/commons/4/44/El_reloj_de_la_Puerta_del_Sol_%28527386198%29.jpg",
           "imgCredit": "Photo: Pablo Sanchez, CC BY 2.0, via Wikimedia Commons",
@@ -1976,7 +2038,7 @@
         sdActive: false,      // sudden-death tiebreaker in progress
         sdTeams: [],          // team indices still alive in sudden death
         sdWinner: -1,
-        sessionCode: "",      // 4-letter code seeding this session's shuffle
+        sessionCode: "",      // 4-character code seeding this session's shuffle
         rng: null,            // the session's seeded PRNG (the host sheet replays it)
         dealtCount: 0,        // puzzles dealt this session, across all games
         puzzleNos: [],        // session number of each puzzle in the current batch
@@ -1992,7 +2054,7 @@
       // ---------- Session code + seeded shuffle ----------
       // One seeded PRNG drives the whole session's dealing, so the host
       // sheet (namethatthing.org/out-loud/host) can replay the exact deal
-      // order from the 4-letter code alone: same seed, same shuffles, same
+      // order from the 4-character code alone: same seed, same shuffles, same
       // pops\u2014including reshuffles and sudden-death deals.
       var CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
       function newSessionCode(){
