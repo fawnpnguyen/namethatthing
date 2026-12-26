@@ -368,6 +368,10 @@
       .reveal-kicker{ font-size:.85rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
       .reveal-answer{ font-family:var(--serif); font-size:clamp(2.6rem,8vw,4.6rem); font-weight:900; line-height:1.05; margin:12px 0 10px; }
       .reveal-story{ font-size:1.15rem; color:var(--muted); line-height:1.5; max-width:32em; margin:0 auto; }
+      .reveal-fig{ margin:24px auto 0; max-width:520px; }
+      .reveal-fig .frame{ aspect-ratio:16/10; max-height:36vh; margin:0 auto; }
+      .reveal-fig img{ width:100%; height:100%; object-fit:contain; display:block; }
+      .reveal-credit{ font-size:.8rem; color:var(--muted); margin-top:8px; }
       .reveal-result{ margin-top:18px; font-size:1.15rem; font-weight:800; }
       .reveal-result .pts{ color:var(--tc); }
       .decoded{ max-width:640px; margin:30px auto 0; text-align:left; }
@@ -407,10 +411,10 @@
           <h1 class="site-name"><span class="name-phrase">NAME THAT THING</span> <span class="name-phrase shout">OUT LOUD</span></h1>
           <p class="site-sub">Can you name it in <span class="accent">5?</span></p>
         </header>
-        <span class="badge">Preview: 3 sample puzzles</span>
+        <span class="badge">Test build: 35 puzzles</span>
         <p class="lede" style="margin-top:18px;">Five clues. Five points down to one. Pick an occasion and the game deals the puzzles.</p>
         <div class="occ-grid" id="occ-grid"></div>
-        <p class="fineprint">Games run 5, 10, or 15 puzzles: 10 is the standard game, 5 for a staff meeting. This preview deals from 3 sample puzzles and reshuffles the bank when it runs out, so you can test the whole flow: scoring, the 5-second clock, and the bench, in a few minutes.</p>
+        <p class="fineprint">Games run 5, 10, or 15 puzzles: 10 is the standard game, 5 for a staff meeting. Each occasion deals from its own bank in random order, with no repeats until that bank runs out.</p>
       </section>
 
       <!-- TEAM SETUP -->
@@ -480,6 +484,10 @@
           <div class="reveal-kicker">The answer is</div>
           <div class="reveal-answer" id="reveal-answer"></div>
           <p class="reveal-story" id="reveal-story"></p>
+          <figure class="reveal-fig hidden" id="reveal-fig">
+            <div class="frame"><img id="reveal-img" alt="" /></div>
+            <figcaption class="reveal-credit" id="reveal-credit"></figcaption>
+          </figure>
           <div class="reveal-result" id="reveal-result"></div>
           <div class="decoded">
             <h3>The clues, decoded</h3>
@@ -525,9 +533,8 @@
       var TEAM_COLORS = ["#0072B2", "#C85000", "#009E73"]; // vermillion, not copper—reads clearly apart from the logo's muted bronze (#A05F27); all three chips take white text
       var TEAM_TEXT   = ["#ffffff", "#ffffff", "#ffffff"];
 
-      // Live occasions list first (in their standing order, ending
-      // with New Year's Eve, then Just Because as the last live bank),
-      // then the Soon ones (also in their standing order).
+      // All fifteen occasions are live in this test build: every one
+      // has entries in the bank. Order below is the standing order.
       var OCCASIONS = [
         { name: "Family Gathering", sub: "All ages, nothing edgy.", live: true, def: 10 },
         { name: "Holiday Table", sub: "Thanksgiving, Christmas, Hanukkah, Diwali.", live: true, def: 10 },
@@ -537,51 +544,1394 @@
         { name: "Date Night", sub: "Two teams. One couch.", live: true, def: 10 },
         { name: "New Year's Eve", sub: "Ring in the new year, clue by clue.", live: true, def: 10 },
         { name: "Just Because", sub: "A gathering of friends or soon\u2011to\u2011be friends.", live: true, def: 10 },
-        { name: "Game Day", sub: "Loud room, short attention spans, back\u2011to\u2011back games.", live: false, def: 10 },
-        { name: "Camping", sub: "Around the fire, no screens but this one.", live: false, def: 10 },
-        { name: "Car Ride", sub: "Audio-friendly clues for the long haul.", live: false, def: 10 },
-        { name: "Staff Meeting", sub: "Safe for work, over before the agenda ends.", live: false, def: 5 },
-        { name: "Kids' Birthday Party", sub: "Short, silly, and loud in a good way.", live: false, def: 10 },
-        { name: "Baby Shower", sub: "Sweet, quick, and napkin-free.", live: false, def: 10 },
-        { name: "Bachelor / Bachelorette", sub: "Adults only.", live: false, def: 10 }
+        { name: "Game Day", sub: "Loud room, short attention spans, back\u2011to\u2011back games.", live: true, def: 10 },
+        { name: "Camping", sub: "Around the fire, no screens but this one.", live: true, def: 10 },
+        { name: "Car Ride", sub: "Audio-friendly clues for the long haul.", live: true, def: 10 },
+        { name: "Staff Meeting", sub: "Safe for work, over before the agenda ends.", live: true, def: 5 },
+        { name: "Kids' Birthday Party", sub: "Short, silly, and loud in a good way.", live: true, def: 10 },
+        { name: "Baby Shower", sub: "Sweet, quick, and napkin-free.", live: true, def: 10 },
+        { name: "Bachelor / Bachelorette", sub: "Adults only.", live: true, def: 10 }
       ];
 
       var PUZZLES = [
         {
-          answer: "The Titanic",
-          story: "A brand-new ocean liner strikes an iceberg on its first crossing and sinks in under three hours.",
-          clues: [
-            { n: "160", u: "minutes, start to finish", d: "From the moment the iceberg struck\u201411:40 p.m.\u2014until the ship slipped beneath the surface. The sinking took 2 hours and 40 minutes." },
-            { n: "882", u: "feet long", d: "Its length\u2014almost three football fields end to end." },
-            { n: "\u22122", u: "\u00B0C water", d: "The temperature of the North Atlantic that night: 28 \u00B0F. Seawater doesn\u2019t freeze until about \u22122 \u00B0C because of its salt\u2014the water was as cold as ocean water gets." },
-            { n: "1,178", u: "seats for 2,224 people", d: "Lifeboat seats vs. people aboard: 1,178 seats for 2,224 people. The boats could hold only about 53% of everyone aboard\u2014even if every seat had been filled." },
-            { n: "74% \u00B7 20%", u: "of women \u00B7 of men survived", d: "About 74% of the women aboard survived; only about 20% of the men did. Split by class it sharpens again\u2014about 97% of first-class women survived." }
+          "id": "in5-macys-parade",
+          "answer": "The Macy's Thanksgiving Day Parade",
+          "occasions": [
+            "Family Gathering",
+            "Holiday Table",
+            "Car Ride",
+            "Staff Meeting",
+            "Kids' Birthday Party",
+            "Office Party / Happy Hour",
+            "Date Night",
+            "Just Because"
+          ],
+          "story": "The parade began in 1924 as a holiday procession for Macy's employees, and it has marched almost every year since\u2014it was canceled only in 1942, 1943, and 1944, during World War II. The giant balloons joined in 1927 and became the stars. By the 98th parade in 2024, the lineup had grown to 17 featured character balloons and 22 floats, carried down the route by more than 5,000 volunteers, with about 3.5 million people watching live in New York and more than 30 million watching the broadcast.",
+          "clues": [
+            {
+              "n": "12,000",
+              "u": "cubic feet of helium in one big balloon",
+              "d": "A single giant character balloon holds about 12,000 cubic feet of helium on average\u2014enough lift for nearly 750 pounds."
+            },
+            {
+              "n": "90",
+              "u": "handlers walking one giant balloon",
+              "d": "About 90 handlers march with each giant character balloon, holding its lines the whole way down the route."
+            },
+            {
+              "n": "60",
+              "u": "feet tall, the tallest balloon in 2024",
+              "d": "The tallest balloon in the 2024 parade was Minnie Mouse, standing 60 feet tall."
+            },
+            {
+              "n": "2.5",
+              "u": "miles long, the parade route",
+              "d": "The parade route runs 2.5 miles through Manhattan, from 77th Street down to Macy's Herald Square."
+            },
+            {
+              "n": "1924",
+              "u": "the year it first marched",
+              "d": "The first parade marched on November 27, 1924, and an estimated 10,000 people came to watch."
+            }
           ]
         },
         {
-          answer: "LEGO bricks",
-          story: "A Danish carpenter's wooden-toy shop becomes the brick empire that outlasts every toy trend since.",
-          clues: [
-            { n: "1932", u: "the year the company was founded", d: "The year the LEGO Group was founded in Billund, Denmark, by the Kirk Kristiansen family, which still owns it." },
-            { n: "36,000,000,000", u: "pieces produced each year", d: "By LEGOLAND\u2019s count, the bricks and other pieces produced each year\u201436 billion of them, year after year." },
-            { n: "381,000,000", u: "tiny rubber tires made in a single year", d: "The tiny rubber tires the company made in 2010\u2014enough to beat every real tire maker, by Guinness World Records\u2019 count." },
-            { n: "915,103,765", u: "ways to combine just six pieces", d: "The ways six ordinary 2 by 4 bricks can be combined\u2014nearly a billion arrangements from six small pieces of plastic." },
-            { n: "80", u: "bricks for every person on Earth", d: "By LEGOLAND\u2019s count, there are 80 bricks for every person in the world." }
+          "id": "in5-butterball-talkline",
+          "answer": "The Butterball Turkey Talk-Line",
+          "occasions": [
+            "Family Gathering",
+            "Holiday Table",
+            "Car Ride",
+            "Staff Meeting",
+            "Office Party / Happy Hour",
+            "Just Because"
+          ],
+          "story": "Every November, the same panic returns to American kitchens: the turkey is still frozen, the turkey is too big for the oven, the turkey is in the oven and something looks wrong. Since November 1981, help has been one phone call away. The Talk-Line grew from 6 home economists answering 11,000 questions in its first season to more than 50 experts answering more than 100,000 questions each season in the United States and Canada. The 2026 season is its 45th year of talking hosts through Thanksgiving.",
+          "clues": [
+            {
+              "n": "6",
+              "u": "home economists on the first staff",
+              "d": "The whole operation opened with a staff of six home economists, answering every call themselves."
+            },
+            {
+              "n": "11,000",
+              "u": "questions answered in the first season",
+              "d": "In the first season, those six home economists answered 11,000 cooking questions from holiday hosts."
+            },
+            {
+              "n": "50+",
+              "u": "turkey experts on staff today",
+              "d": "The staff today numbers more than 50 experts\u2014chefs, teachers, food scientists, and registered dietitians."
+            },
+            {
+              "n": "10,000",
+              "u": "calls on Thanksgiving Day alone",
+              "d": "On Thanksgiving Day alone, the experts answer 10,000 calls, working from 6 a.m. to 6 p.m."
+            },
+            {
+              "n": "1981",
+              "u": "the year it opened",
+              "d": "The Butterball Turkey Talk-Line opened in November 1981, and it has come back every holiday season since."
+            }
           ]
         },
         {
-          answer: "Soccer",
-          story: "The world's game: two teams, one ball, and more than 4 in 10 people on Earth following along.",
-          clues: [
-            { n: "11", u: "players on each team on the field", d: "The players each team fields at once, one of whom must be the goalkeeper." },
-            { n: "1863", u: "the year its rules were first written down", d: "The year England\u2019s Football Association was formed and codified the rules\u2014the moment one shared rulebook split soccer off from rugby." },
-            { n: "7", u: "miles a player generally runs in one game", d: "The miles a player generally covers during a single 90-minute match\u2014about 11.3 kilometers of running, most of it without the ball." },
-            { n: "250,000,000", u: "people who play this game around the world", d: "The people who play the game worldwide\u2014about 250 million of them, by the estimate Britannica reports." },
-            { n: "7.32", u: "meters wide, the target both teams aim for", d: "The width of the goal, measured between the inside of the two posts\u20147.32 meters, or 8 yards." }
+          "id": "in5-cranberries",
+          "answer": "Cranberries",
+          "occasions": [
+            "Family Gathering",
+            "Holiday Table",
+            "Camping",
+            "Car Ride",
+            "Kids' Birthday Party",
+            "Staff Meeting",
+            "Office Party / Happy Hour",
+            "Just Because"
+          ],
+          "story": "Cranberries are measured by the barrel, and one barrel holds exactly 100 pounds. The United States crop forecast for 2025 was 8.13 million barrels, with Wisconsin\u2014first among cranberry states since 1994\u2014growing about 60 percent of it. The berries are versatile out of all proportion to their size: about 200 fill one can of sauce, and it takes more than 4,000 berries to produce a single gallon of juice.",
+          "clues": [
+            {
+              "n": "4",
+              "u": "air pockets inside every berry",
+              "d": "Every berry holds four air pockets inside, which is why the berries float\u2014and why a fresh one bounces when it is dropped."
+            },
+            {
+              "n": "18",
+              "u": "inches of water flooding the bog at harvest",
+              "d": "The night before harvest, growers flood the bog with up to 18 inches of water, and the ripe berries float loose for picking."
+            },
+            {
+              "n": "200",
+              "u": "berries in one can of sauce",
+              "d": "It takes about 200 berries to make a single can of cranberry sauce."
+            },
+            {
+              "n": "60%",
+              "u": "of the U.S. crop grown in Wisconsin",
+              "d": "Wisconsin typically grows around 60 percent of the whole United States crop, more than any other state."
+            },
+            {
+              "n": "80,000,000",
+              "u": "pounds eaten in Thanksgiving week",
+              "d": "By Ocean Spray's count, Americans eat close to 80 million pounds of cranberries during Thanksgiving week\u201420 percent of the country's whole yearly appetite."
+            }
+          ]
+        },
+        {
+          "id": "in5-largest-pumpkin-pie",
+          "answer": "The world's largest pumpkin pie",
+          "occasions": [
+            "Family Gathering",
+            "Holiday Table",
+            "Car Ride",
+            "Kids' Birthday Party",
+            "Staff Meeting",
+            "Office Party / Happy Hour",
+            "Just Because"
+          ],
+          "story": "On September 25, 2010, at the New Bremen Pumpkinfest in New Bremen, Ohio, the New Bremen Giant Pumpkin Growers baked a pie that needed 1,212 pounds of canned pumpkin, 2,796 eggs, and 525 pounds of sugar. It was not their first record: the same growers had set the mark in 2005 with a 2,020-pound pie, then came back five years later and nearly doubled it. The 2010 pie still holds the Guinness World Records title.",
+          "clues": [
+            {
+              "n": "14.5",
+              "u": "pounds of cinnamon in it",
+              "d": "The bakers seasoned the filling with 14.5 pounds of cinnamon."
+            },
+            {
+              "n": "109",
+              "u": "gallons of evaporated milk in it",
+              "d": "The filling took 109 gallons of evaporated milk."
+            },
+            {
+              "n": "440",
+              "u": "sheets of dough in the crust",
+              "d": "The crust alone took 440 sheets of dough to construct."
+            },
+            {
+              "n": "20",
+              "u": "feet across",
+              "d": "The finished pie measured 20 feet from one edge to the other."
+            },
+            {
+              "n": "3,699",
+              "u": "pounds, its total weight",
+              "d": "All together, the pie weighed 3,699 pounds, and Guinness World Records certified it as the largest pumpkin pie ever made."
+            }
+          ]
+        },
+        {
+          "id": "in5-lions-thanksgiving",
+          "answer": "The Detroit Lions' Thanksgiving Day game",
+          "occasions": [
+            "Family Gathering",
+            "Holiday Table",
+            "Game Day",
+            "Car Ride",
+            "Game Night",
+            "Sleepover / Teen Hangout",
+            "Office Party / Happy Hour",
+            "Date Night",
+            "Just Because"
+          ],
+          "story": "In 1934, Detroit radio executive George A. Richards bought the Portsmouth, Ohio, Spartans for $8,000, moved them to Detroit as the Lions, and put his new team on the field on Thanksgiving to draw a crowd. It worked beyond the plan: the Lions came into that first game with a 10\u20131 record, the tickets sold out two weeks early, and the broadcast went out on 94 stations. A promotion became the oldest Thanksgiving tradition in the NFL\u2014the Lions have hosted on the holiday every year since 1945.",
+          "clues": [
+            {
+              "n": "94",
+              "u": "radio stations that carried the first one",
+              "d": "The first game went out live on a network of 94 radio stations, so fans across the country could hear a Thanksgiving game for the first time."
+            },
+            {
+              "n": "26,000",
+              "u": "tickets sold for the first game",
+              "d": "All 26,000 tickets for the first game sold out two weeks before kickoff, and an estimated 25,000 more fans would have come if there had been seats."
+            },
+            {
+              "n": "6",
+              "u": "seasons the game went missing",
+              "d": "The game went missing for six seasons, from 1939 to 1944, and it has been played every Thanksgiving since it returned in 1945."
+            },
+            {
+              "n": "19\u201316",
+              "u": "the final score of the first game",
+              "d": "The world champion Chicago Bears won the first game 19\u201316, in what the Pro Football Hall of Fame calls a classic holiday struggle."
+            },
+            {
+              "n": "1934",
+              "u": "the year the tradition started",
+              "d": "The tradition started in 1934, the Lions' first year in Detroit, and the team has hosted a Thanksgiving game ever since, apart from the wartime gap."
+            }
+          ]
+        },
+        {
+          "id": "in5-tintin",
+          "answer": "The Adventures of Tintin",
+          "occasions": [
+            "Family Gathering",
+            "Kids' Birthday Party",
+            "Game Night",
+            "Car Ride"
+          ],
+          "story": "A young reporter and his small white dog made their debut on January 10, 1929, in a Belgian newspaper supplement, and the first album followed in 1930. The series grew to 24 albums, the last one left unfinished, and it has been translated into more than 110 languages with more than 270 million copies sold. Its most famous leap came in 1954, when its heroes walked on the Moon in print\u201415 years before a real astronaut did it.",
+          "clues": [
+            {
+              "n": "110+",
+              "u": "languages it has been translated into",
+              "d": "The adventures have been translated into more than 110 languages, so readers meet the hero in their own words almost anywhere on Earth."
+            },
+            {
+              "n": "24",
+              "u": "albums in the series",
+              "d": "The series is composed of 24 albums, and the last album was left unfinished."
+            },
+            {
+              "n": "270,000,000+",
+              "u": "copies sold worldwide by 2019",
+              "d": "More than 270 million copies had been sold by 2019, counting from the series' first years onward."
+            },
+            {
+              "n": "15",
+              "u": "years before the first real Moon landing that its heroes walked on the Moon in a book",
+              "d": "In the 1954 album *Explorers on the Moon*, the heroes walk on the Moon, 15 years before Neil Armstrong took his first steps there in 1969."
+            },
+            {
+              "n": "1929",
+              "u": "the year it first appeared in print",
+              "d": "The series first appeared on January 10, 1929, in the Belgian weekly *Le Petit Vingti\u00e8me*, created by Belgian cartoonist Herg\u00e9 and starring a young reporter and his dog Snowy."
+            }
+          ]
+        },
+        {
+          "id": "in5-star-wars",
+          "answer": "Star Wars",
+          "occasions": [
+            "Game Night",
+            "Family Gathering",
+            "Kids' Birthday Party",
+            "Car Ride"
+          ],
+          "story": "George Lucas created a space saga that opened in 1977 and grew into nine main films across three trilogies. The first film alone won six Academy Awards. In 2012 the saga changed hands when Disney bought Lucasfilm, the company Lucas founded, in a deal valued at 4.05 billion dollars\u2014and the films kept coming.",
+          "clues": [
+            {
+              "n": "121",
+              "u": "minutes long, the first film",
+              "d": "The first film runs 121 minutes, listed as 2 hours and 1 minute."
+            },
+            {
+              "n": "6",
+              "u": "Academy Awards won by the first film",
+              "d": "The first film won six Academy Awards, for its design, costumes, editing, music, sound, and visual effects. It also received a special award for its sound effects."
+            },
+            {
+              "n": "9",
+              "u": "films in the main saga",
+              "d": "The main saga spans nine films, told in three trilogies."
+            },
+            {
+              "n": "4.05",
+              "u": "billion dollars paid for the company that created it, in 2012",
+              "d": "In 2012, Disney agreed to buy Lucasfilm, the company that created the saga, in a deal valued at 4.05 billion dollars."
+            },
+            {
+              "n": "1977",
+              "u": "the year the first film opened",
+              "d": "The first film, later called *A New Hope*, opened in 1977 and started the whole saga."
+            }
+          ]
+        },
+        {
+          "id": "in5-raiders",
+          "answer": "Raiders of the Lost Ark",
+          "occasions": [
+            "Game Night",
+            "Date Night",
+            "Family Gathering"
+          ],
+          "story": "An archaeologist races rivals to a lost golden chest, and the adventure that opened in 1981 became the highest-grossing film of its year. It earned eight Academy Award nominations and won four, plus a special award for sound effects editing, and four more films followed it\u2014five in the series in all\u2014while its opening temple chase, ending with a 12-foot boulder, became the scene every adventure film after it had to live up to.",
+          "clues": [
+            {
+              "n": "115",
+              "u": "minutes long, the film",
+              "d": "The film runs 115 minutes from its jungle opening to its warehouse ending."
+            },
+            {
+              "n": "389,900,000",
+              "u": "dollars it has earned at the worldwide box office, with re-releases",
+              "d": "Counting its re-releases, the film has earned about 389.9 million dollars at the worldwide box office."
+            },
+            {
+              "n": "8",
+              "u": "Academy Award nominations it earned",
+              "d": "The film earned eight Academy Award nominations and won four, plus a special award for its sound effects editing."
+            },
+            {
+              "n": "12",
+              "u": "feet tall, the boulder in its opening chase",
+              "d": "Steven Spielberg described the boulder that chases the hero out of the temple as a 12-foot rock built from fiberglass, wood, and plaster, so it wouldn't weigh as much as a real one."
+            },
+            {
+              "n": "1981",
+              "u": "the year it opened",
+              "d": "The film opened in 1981 and became the highest-grossing film of its year."
+            }
+          ]
+        },
+        {
+          "id": "in5-godfather",
+          "answer": "The Godfather",
+          "occasions": [
+            "Date Night",
+            "Office Party / Happy Hour",
+            "Bachelor / Bachelorette"
+          ],
+          "story": "Francis Ford Coppola directed the first film in 1972, co-adapting Mario Puzo's 1969 novel, and it won three Academy Awards including Best Picture. The second film, in 1974, won Best Picture too\u2014the first sequel ever to do it. The third film, in 1990, was nominated for Best Picture, making this a series of three films in which every single one was nominated for the Academy's top prize, and two of them won it.",
+          "clues": [
+            {
+              "n": "175",
+              "u": "minutes long, the first film",
+              "d": "The first film runs 175 minutes, just under three hours."
+            },
+            {
+              "n": "9",
+              "u": "Academy Awards won across the series",
+              "d": "The series won nine Academy Awards in all: three for the first film and six for its sequel."
+            },
+            {
+              "n": "3",
+              "u": "films in the series, and every one was nominated for Best Picture",
+              "d": "The series has three films in all, and every one of the three was nominated for Best Picture."
+            },
+            {
+              "n": "2",
+              "u": "films in the series that won Best Picture",
+              "d": "Two films in the series won Best Picture\u2014the first film, and its sequel, which was the first sequel ever to win it."
+            },
+            {
+              "n": "1972",
+              "u": "the year the first film opened",
+              "d": "The first film opened in 1972, directed by Francis Ford Coppola from Mario Puzo's novel."
+            }
+          ]
+        },
+        {
+          "id": "in5-first-thanksgiving",
+          "answer": "The first Thanksgiving",
+          "occasions": [
+            "Family Gathering",
+            "Holiday Table",
+            "Car Ride",
+            "Staff Meeting",
+            "Just Because"
+          ],
+          "story": "In the fall of 1621, the English colonists at Plymouth held a harvest feast, and the Wampanoag leader Massasoit arrived with about ninety men. For three days the two groups\u2014allies under a treaty signed that spring\u2014feasted together, and the Wampanoag hunters brought five deer to add to the table. Nobody at the feast called it Thanksgiving; the colonist Edward Winslow described it in a single paragraph, and that paragraph is nearly everything the written record holds about the gathering later known as the first Thanksgiving.",
+          "clues": [
+            {
+              "n": "5",
+              "u": "deer the guests brought to the feast",
+              "d": "The guests went out, killed five deer, and brought them to the settlement as their contribution to the feast."
+            },
+            {
+              "n": "4",
+              "u": "men sent out to hunt birds for the feast",
+              "d": "The governor sent four men out hunting birds, and in one day they killed enough fowl to serve the whole company almost a week."
+            },
+            {
+              "n": "3",
+              "u": "days the feast lasted",
+              "d": "The two groups entertained and feasted together for three days."
+            },
+            {
+              "n": "90",
+              "u": "men who arrived with the guests' leader",
+              "d": "The Wampanoag leader Massasoit arrived with some ninety of his men, and they joined the English colonists at the feast."
+            },
+            {
+              "n": "1621",
+              "u": "the year of the feast",
+              "d": "The feast took place in the fall of 1621 at Plymouth Colony, after the colonists had gathered in their first harvest."
+            }
+          ]
+        },
+        {
+          "id": "in5-christmas-trees",
+          "answer": "Christmas trees",
+          "occasions": [
+            "Family Gathering",
+            "Kids' Birthday Party",
+            "Holiday Table"
+          ],
+          "story": "Between 25 and 30 million natural Christmas trees are sold in the United States each year, and every one of them started years earlier on a farm. Growers plant one to three seedlings for every tree harvested, so the rows a family walks at a tree farm hold trees at every age at once \u2014 this year's living-room tree, and the trees for Christmases most of a decade away.",
+          "clues": [
+            {
+              "n": "100,000+",
+              "u": "jobs created in the United States by this industry",
+              "d": "The industry behind this holiday staple creates more than 100,000 jobs in the United States."
+            },
+            {
+              "n": "7",
+              "u": "years on average to grow one to typical height",
+              "d": "A single one takes an average of 7 years to grow to a typical height, and the full growing range runs from 4 years to 15 years."
+            },
+            {
+              "n": "553",
+              "u": "million dollars U.S. growers sold in cut ones in 2022",
+              "d": "Growers in the United States sold 553 million dollars worth of cut ones in 2022, up from 377 million dollars in 2017."
+            },
+            {
+              "n": "50",
+              "u": "states where they are grown commercially",
+              "d": "They are grown commercially in all 50 states, on about 16,000 farms across the country."
+            },
+            {
+              "n": "6\u20137",
+              "u": "feet tall, the typical height when one is cut",
+              "d": "A typical one is cut at 6 to 7 feet tall \u2014 the height of the decorated evergreen a family brings home for Christmas."
+            }
+          ]
+        },
+        {
+          "id": "in5-jingle-bells",
+          "answer": "\"Jingle Bells\"",
+          "occasions": [
+            "Family Gathering",
+            "Kids' Birthday Party",
+            "Holiday Table"
+          ],
+          "story": "James Lord Pierpont wrote a winter sleighing song that was first performed in Boston in 1857 and got its famous title in 1859. Choirs took it up in the 1860s and 1870s, and it grew into a Christmas standard decades after it was written. Its strangest performance came on December 16, 1965, when astronauts Wally Schirra and Tom Stafford played it aboard Gemini 6 on a tiny harmonica and five small bells \u2014 the first song ever played in space. Schirra and Stafford donated the instruments to the Smithsonian in 1967.",
+          "clues": [
+            {
+              "n": "0",
+              "u": "mentions of Christmas in its lyrics",
+              "d": "Its lyrics contain no mention of Christmas, December, the holidays, or gift-giving at all \u2014 the song is about a sleigh ride."
+            },
+            {
+              "n": "1857",
+              "u": "the year it was first performed, in Boston",
+              "d": "The song was first performed on September 15, 1857, at Ordway Hall in Boston, under its original title."
+            },
+            {
+              "n": "5",
+              "u": "small bells an astronaut jingled while playing it in space",
+              "d": "An astronaut jingled five small bells while his crewmate played the song on a harmonica in space, and those bells sit in the Smithsonian's National Air and Space Museum today."
+            },
+            {
+              "n": "1859",
+              "u": "the year it was republished under its famous title",
+              "d": "The song was republished in 1859 under its famous title, two years after its first performance under a different name."
+            },
+            {
+              "n": "1",
+              "u": "horse in its original title, pulling the open sleigh",
+              "d": "Its original title names one horse pulling an open sleigh \u2014 \"The One Horse Open Sleigh,\" the song the world now sings as \"Jingle Bells.\""
+            }
+          ]
+        },
+        {
+          "id": "in5-twelve-days-of-christmas",
+          "answer": "\"The Twelve Days of Christmas\"",
+          "occasions": [
+            "Family Gathering",
+            "Kids' Birthday Party",
+            "Holiday Table"
+          ],
+          "story": "The carol is a counting song that outgrew itself: sing every verse in full and the gifts pile up to 364, including 40 gold rings \u2014 five rings arriving on eight different days. Since 1984, PNC Bank has priced the whole list every year as its Christmas Price Index. In 2025 the index stood in its 42nd year: one set of the gifts cost $51,476, and buying all 364 gifts as the verses repeat cost $218,543, the \"True Cost of Christmas.\"",
+          "clues": [
+            {
+              "n": "51,476",
+              "u": "dollars it cost in 2025 to buy one set of all the gifts it names",
+              "d": "Buying one set of all the gifts it names cost 51,476 dollars in 2025, by PNC Bank's annual count."
+            },
+            {
+              "n": "78",
+              "u": "gifts in one set, counting each gift once",
+              "d": "One set holds 78 gifts in all, counting each gift once \u2014 one of the first, two of the second, three of the third, and on up the list."
+            },
+            {
+              "n": "1984",
+              "u": "the year a bank started pricing its gifts every year",
+              "d": "A bank started pricing its gifts every year in 1984, and the count it publishes is the Christmas Price Index."
+            },
+            {
+              "n": "12",
+              "u": "days it counts through, one new kind of gift on each day",
+              "d": "It counts through 12 days, adding one new kind of gift on each day, and it starts with a partridge in a pear tree."
+            },
+            {
+              "n": "364",
+              "u": "gifts in all, counting every gift every time it is sung",
+              "d": "Counting every gift every time it is sung, the true love sends 364 gifts in all by the twelfth day of \"The Twelve Days of Christmas.\""
+            }
+          ]
+        },
+        {
+          "id": "in5-hanukkah",
+          "answer": "Hanukkah",
+          "occasions": [
+            "Family Gathering",
+            "Kids' Birthday Party",
+            "Holiday Table"
+          ],
+          "story": "In the second century B.C., the Maccabees rededicated the Second Temple in Jerusalem and found one small supply of pure oil, enough for a single day. The oil burned for eight days, and the festival built on that miracle still runs on light and oil: families light one more candle each night for eight nights, spin a four-sided top called a dreidel, and eat foods fried in oil, including latkes and jelly donuts.",
+          "clues": [
+            {
+              "n": "1",
+              "u": "day the oil supply was meant to last",
+              "d": "The Maccabees found only enough pure olive oil to last for one day when they came to rededicate the Temple in Jerusalem."
+            },
+            {
+              "n": "9",
+              "u": "branches on its holiday lamp",
+              "d": "Its holiday lamp has nine branches \u2014 one light for each of its nights, plus a helper light that is used to light the others."
+            },
+            {
+              "n": "25",
+              "u": "the day of the month of Kislev when it begins, on the Hebrew calendar",
+              "d": "On the Hebrew calendar, it always begins on the 25th day of the month of Kislev, the day the Maccabees reclaimed the Temple."
+            },
+            {
+              "n": "44",
+              "u": "candles one lamp burns through across the whole festival",
+              "d": "One lamp burns through 44 candles across the whole festival \u2014 a new candle added each night, plus the helper candle lit every night."
+            },
+            {
+              "n": "8",
+              "u": "nights it lasts",
+              "d": "It lasts eight nights, because the one-day supply of oil burned for eight days \u2014 the miracle at the center of Hanukkah, the Festival of Lights."
+            }
+          ]
+        },
+        {
+          "id": "in5-times-square-ball",
+          "answer": "The Times Square New Year's Eve ball drop",
+          "occasions": [
+            "Family Gathering",
+            "Holiday Table",
+            "New Year's Eve",
+            "Game Night"
+          ],
+          "story": "Crowds began celebrating New Year's Eve in Times Square in 1904, and the ball joined the party three years later. The drop has run every year since 1907 except 1942 and 1943, when wartime dimout rules retired the glowing ball and crowds greeted the new year with a minute of silence and chimes instead. In November 2025, One Times Square debuted the ninth ball, the Constellation Ball, and a worldwide audience estimated at over one billion people watches the ceremony each year.",
+          "clues": [
+            {
+              "n": "100",
+              "u": "light bulbs on the first one",
+              "d": "The first one carried 100 light bulbs, and every bulb was a 25-watt bulb."
+            },
+            {
+              "n": "700",
+              "u": "pounds the first one weighed",
+              "d": "The first one weighed 700 pounds, and metalworker Jacob Starr built it from iron and wood."
+            },
+            {
+              "n": "5,280",
+              "u": "crystals on the current one",
+              "d": "The current one carries 5,280 crystals, cut in circular shapes for the first time in the tradition's history."
+            },
+            {
+              "n": "12.5",
+              "u": "feet across, the current one",
+              "d": "The current one measures 12.5 feet across and weighs 12,350 pounds, and it is the biggest one yet."
+            },
+            {
+              "n": "1907",
+              "u": "the year the first one made its descent",
+              "d": "The first one made its descent in 1907, lowered from the flagpole atop One Times Square to signal the end of that year and the start of 1908 \u2014 the first Times Square New Year's Eve ball drop."
+            }
+          ]
+        },
+        {
+          "id": "in5-baby-elephant",
+          "answer": "A baby elephant",
+          "occasions": [
+            "Baby Shower",
+            "Family Gathering",
+            "Kids' Birthday Party",
+            "Car Ride",
+            "Just Because"
+          ],
+          "story": "A baby elephant arrives after the longest wait and still has to move fast: it stands within minutes, walks within one to two hours, and joins the herd within two days. Mothers, aunts, sisters, and the matriarch stay in almost constant contact with the calf, the herd slows its pace so the young can keep up, and calves are not completely weaned until they are over two years old.",
+          "clues": [
+            {
+              "n": "10",
+              "u": "litres of milk it drinks a day, on average",
+              "d": "A calf drinks about 10 litres of milk a day on average, and its milk is high in fat and protein."
+            },
+            {
+              "n": "2",
+              "u": "days until it is strong enough to join the rest of the herd",
+              "d": "Within two days, a newborn calf is strong enough to join the rest of the herd, which has been waiting nearby."
+            },
+            {
+              "n": "3",
+              "u": "feet tall it stands at birth",
+              "d": "A newborn calf stands about 3 feet high at birth, helped to its feet by its mother and the other females."
+            },
+            {
+              "n": "264",
+              "u": "pounds it weighs at birth, on average",
+              "d": "A newborn calf weighs 120 kilograms, or 264 pounds, on average at birth."
+            },
+            {
+              "n": "22",
+              "u": "months its mother was pregnant with it",
+              "d": "An elephant's pregnancy lasts 22 months, and it ends with a single calf \u2014 a baby elephant, born able to stand within minutes."
+            }
+          ]
+        },
+        {
+          "id": "in5-newborn-baby",
+          "answer": "A newborn baby",
+          "occasions": [
+            "Baby Shower",
+            "Family Gathering",
+            "Staff Meeting",
+            "Car Ride",
+            "Just Because"
+          ],
+          "story": "A newborn arrives with equipment that changes fast. The baby is born with about 10,000 taste buds and close to 300 bones, sleeps up to around 18 hours a day in short stretches, and grows so quickly that by 5 months many babies have doubled their birth weight. As the child grows, bones fuse and harden until the adult skeleton settles at 206 bones.",
+          "clues": [
+            {
+              "n": "10,000",
+              "u": "taste buds it is born with, about",
+              "d": "Infants are born with about 10,000 taste buds, spread around the tongue and the roof, back, and sides of the mouth \u2014 more than adults have."
+            },
+            {
+              "n": "20",
+              "u": "inches long it is at birth, on average",
+              "d": "The average length of a full-term newborn is about 19 to 20 inches."
+            },
+            {
+              "n": "18",
+              "u": "hours of sleep it can need in a day",
+              "d": "A newborn's total daily sleep varies, but it can be around 18 hours, waking during the night to be fed."
+            },
+            {
+              "n": "5",
+              "u": "months by which it has often doubled its birth weight",
+              "d": "By 5 months, many babies have doubled their birth weight."
+            },
+            {
+              "n": "300",
+              "u": "bones it is born with, about",
+              "d": "A newborn has about 275 to 300 bones, while most adults have 206, because many of the baby's bones later fuse together \u2014 the skeleton of a newborn baby."
+            }
+          ]
+        },
+        {
+          "id": "in5-panda-cub",
+          "answer": "A giant panda cub",
+          "occasions": [
+            "Baby Shower",
+            "Family Gathering",
+            "Kids' Birthday Party",
+            "Car Ride",
+            "Just Because"
+          ],
+          "story": "No baby in this batch starts smaller. A giant panda cub is born pink, hairless, and blind, weighing 3 to 5 ounces \u2014 about the size of a stick of butter and 1/900th the size of its mother. Then the growth catches up: the National Zoo's Xiao Qi Ji weighed just under 1.5 pounds at 3 weeks old and 60 pounds by his first birthday.",
+          "clues": [
+            {
+              "n": "135",
+              "u": "days its mother's pregnancy lasts, on average",
+              "d": "A giant panda pregnancy takes 90 to 180 days, with the average gestation lasting 135 days."
+            },
+            {
+              "n": "4",
+              "u": "years old when a zoo-born one leaves for China, by agreement",
+              "d": "Giant pandas are on loan to the zoo, and by agreement, when a cub reaches the age of four, it is sent to China to join the breeding population."
+            },
+            {
+              "n": "60",
+              "u": "pounds one famous zoo cub weighed at 12 months old",
+              "d": "The Smithsonian National Zoo's cub Xiao Qi Ji weighed 60 pounds at 12 months old, up from a few ounces at birth."
+            },
+            {
+              "n": "1/900",
+              "u": "of its mother's size when it is born",
+              "d": "A newborn cub is 1/900th the size of its mother, the smallest mammal newborn relative to its mother's size except for a marsupial."
+            },
+            {
+              "n": "5",
+              "u": "ounces it can weigh at birth, at the top of the range",
+              "d": "A newborn weighs 3 to 5 ounces and is about the size of a stick of butter, pink, hairless, and blind \u2014 a giant panda cub."
+            }
+          ]
+        },
+        {
+          "id": "in5-rubber-ducks",
+          "answer": "Rubber ducks",
+          "occasions": [
+            "Baby Shower",
+            "Family Gathering",
+            "Kids' Birthday Party",
+            "Car Ride",
+            "Just Because"
+          ],
+          "story": "Rubber toys first appeared in the late 1880s, the duck became the iconic floating bath toy by the 1940s, and in 2013 it became a Hall of Famer. Collectors took it further still: Charlotte Lee began collecting in 1996, held the world record from a first official count of 1,439 unique ducks in 2003, and reached 12,209 unique ducks in the count of November 6, 2026. At the other end of the scale, the traveling \"Mama Duck\" inflatable stands 61 feet tall, with a 10-foot baby duck in tow.",
+          "clues": [
+            {
+              "n": "33",
+              "u": "years the record collector has spent collecting them",
+              "d": "The largest collection of them was collected over the past 33 years by Charlotte Lee of the United States."
+            },
+            {
+              "n": "61",
+              "u": "feet tall, the world's largest one",
+              "d": "The world's largest one, nicknamed \"Mama Duck,\" is a 61-foot-tall inflatable that tours as a public art installation."
+            },
+            {
+              "n": "12,209",
+              "u": "unique ones in the largest collection in the world",
+              "d": "The largest collection in the world holds 12,209 unique items, counted on November 6, 2026."
+            },
+            {
+              "n": "10",
+              "u": "feet tall, the baby one that travels with the largest one",
+              "d": "A 10-foot-tall inflatable baby duck, nicknamed \"Timmy,\" travels with the 61-foot one."
+            },
+            {
+              "n": "2013",
+              "u": "the year they entered the National Toy Hall of Fame",
+              "d": "In 2013, the classic yellow bath toy was inducted into the National Toy Hall of Fame alongside chess \u2014 the rubber duck."
+            }
+          ]
+        },
+        {
+          "id": "in5-disposable-diapers",
+          "answer": "Disposable diapers",
+          "occasions": [
+            "Baby Shower",
+            "Family Gathering",
+            "Staff Meeting",
+            "Office Party / Happy Hour",
+            "Car Ride",
+            "Just Because"
+          ],
+          "story": "Marion Donovan, frustrated by washing cloth diapers, clothing, and bedsheets, cut up a shower curtain and sewed a waterproof diaper cover, then rebuilt it in parachute cloth with snaps instead of safety pins and an insert for an absorbent panel. She called it the \"Boater.\" Saks Fifth Avenue began selling Boaters in 1949 to instant success, her patent followed in 1951, and she sold the company and rights for $1 million. Her next idea, a disposable diaper of absorbent paper, was ignored \u2014 until Pampers mass-produced the idea in 1961. She was inducted into the National Inventors Hall of Fame in 2015.",
+          "clues": [
+            {
+              "n": "6,000\u20137,000",
+              "u": "of them one child uses in the first 2.5 years, on average",
+              "d": "An average child wearing them for the first 2.5 years will use between 6,000 and 7,000 of them."
+            },
+            {
+              "n": "95",
+              "u": "percent of babies in the United States who wear the disposable kind today",
+              "d": "Today, an estimated 95 percent of babies in the United States wear the disposable kind."
+            },
+            {
+              "n": "1,000,000",
+              "u": "dollars the inventor sold her company and rights for",
+              "d": "After her first patent in 1951, inventor Marion Donovan sold her company and the rights to Keko Corporation for 1 million dollars."
+            },
+            {
+              "n": "3",
+              "u": "women in the inventor's architecture graduating class at Yale",
+              "d": "Donovan graduated from Yale's architecture program in 1958 as one of just three women in her graduating class."
+            },
+            {
+              "n": "1961",
+              "u": "the year the first mass-produced disposable kind reached the market",
+              "d": "Donovan's disposable design was ignored by executives, and the first mass-produced disposable diaper, Pampers, did not hit the market until 1961 \u2014 a decade after her patent led the way to disposable diapers."
+            }
+          ]
+        },
+        {
+          "id": "in5-super-bowl",
+          "answer": "The Super Bowl",
+          "occasions": [
+            "Game Day",
+            "Family Gathering"
+          ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Aerial_view_of_Los_Angeles_Memorial_Coliseum%2C_1987.jpg/1920px-Aerial_view_of_Los_Angeles_Memorial_Coliseum%2C_1987.jpg",
+          "imgCredit": "Photo: Thomas Kelsey, Los Angeles Times, CC BY 4.0, via Wikimedia Commons",
+          "imgAlt": "An aerial view of the Los Angeles Memorial Coliseum in 1987.",
+          "story": "The Super Bowl was first played in 1967, when the champions of two rival professional leagues met in Los Angeles. Green Bay defeated Kansas City 35\u201310, and ticket prices topped out at 12 dollars. The game was initially called the AFL-NFL World Championship Game. Lamar Hunt's shorter suggestion, inspired by a bouncy toy popular with his kids, eventually won. After the merger was finalized in 1970, the game matched the champions of the American Football Conference and the National Football Conference. Nielsen counted 127,713,000 viewers for the 2025 edition. Roman numerals mark each edition, with one break for the 50th game in 2016. Tiffany & Co. says its trophy stands 22 inches tall, with a regulation-size football in kicking position.",
+          "clues": [
+            {
+              "n": "12",
+              "u": "dollars, the highest ticket price at this event's first edition",
+              "d": "Ticket prices at this event's first edition topped out at 12 dollars."
+            },
+            {
+              "n": "1967",
+              "u": "the year it was first played",
+              "d": "It was first played in 1967, between the winners of two separate leagues."
+            },
+            {
+              "n": "22",
+              "u": "inches tall, the trophy presented to its winner each year",
+              "d": "Tiffany & Co. says the trophy it makes for the championship team stands 22 inches tall and features a regulation-size football in kicking position."
+            },
+            {
+              "n": "127,713,000",
+              "u": "viewers for its 2025 edition",
+              "d": "Nielsen counted 127,713,000 viewers for the 2025 edition, played on February 9, 2025."
+            },
+            {
+              "n": "50",
+              "u": "the edition branded with Arabic numerals instead of Roman numerals",
+              "d": "The 50th installment, played in 2016, was branded \"Super Bowl 50\" in a one-time switch from Roman numerals."
+            }
+          ]
+        },
+        {
+          "id": "in5-kentucky-derby",
+          "answer": "The Kentucky Derby",
+          "occasions": [
+            "Game Day"
+          ],
+          "img": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Meridian_%28horse%29_with_jockey_George_Archibald_and_owner_Richard_F._Carman.jpg",
+          "imgCredit": "Photo: unknown author, digitized by Kentuckiana Digital Library, public domain in the United States, via Wikimedia Commons",
+          "imgAlt": "Kentucky Derby winner Meridian standing with jockey George Archibald seated and owner Richard F. Carman holding the reins.",
+          "story": "The Kentucky Derby began on May 17, 1875, when Oliver Lewis rode Aristides to victory before 10,000 spectators. The race was first run over 1.5 miles, then shortened in 1896 to one and a quarter miles. In 1931, the first Saturday in May was set as its date, giving the Kentucky Derby, the Preakness Stakes, and the Belmont Stakes a consistent schedule; later runnings included May 8, 1937, June 9, 1945, and September 5, 2020. At Churchill Downs in Louisville, a maximum of 20 horses can compete. Traditions give the finish its color: the winner is draped in a garland of red roses, and the winning jockey receives 60 matching long-stemmed red roses wrapped with 10 yards of ribbon. The rose garland is also the source of the nickname \"Run for the Roses.\"",
+          "clues": [
+            {
+              "n": "20",
+              "u": "maximum competitors allowed in this event",
+              "d": "This event allows a maximum of 20 competitors."
+            },
+            {
+              "n": "10,000",
+              "u": "spectators at its first edition",
+              "d": "A crowd of 10,000 spectators attended the first edition."
+            },
+            {
+              "n": "1875",
+              "u": "the year it was first held",
+              "d": "It was first held on May 17, 1875."
+            },
+            {
+              "n": "3",
+              "u": "years old, the age of the Thoroughbreds in this race",
+              "d": "This race is for 3-year-old Thoroughbreds."
+            },
+            {
+              "n": "60",
+              "u": "matching long-stemmed red roses in the winning jockey's bouquet",
+              "d": "The Kentucky Derby winning jockey receives a bouquet of 60 matching long-stemmed red roses wrapped with 10 yards of ribbon."
+            }
+          ]
+        },
+        {
+          "id": "in5-daytona-500",
+          "answer": "The Daytona 500",
+          "occasions": [
+            "Game Day"
+          ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Thunderbirds_kick_off_Daytona_500_%284%29.jpg/1920px-Thunderbirds_kick_off_Daytona_500_%284%29.jpg",
+          "imgCredit": "Photo: U.S. Air Force photo by Senior Airman Dakota B. Carter, public domain, via Wikimedia Commons",
+          "imgAlt": "The U.S. Air Force Thunderbirds perform a flyover to kick off the Daytona 500.",
+          "story": "The Daytona 500 began in 1959 after racing crowds and spreading land use made Daytona Beach's beach course too crowded. Bill France Sr. pursued a permanent 2.5-mile tri-oval, and Lee Petty won the first race before 41,921 people. Its 31-degree banked turns were designed for higher speeds and clearer views; dirt taken from the infield for the banking left the 29-acre Lake Lloyd. The race opens the NASCAR Cup Series season at Daytona International Speedway in Daytona Beach, Florida. The 2026 edition carried a prize purse of 31,045,575 dollars. Drivers chase the Harley J. Earl Trophy in the \"Great American Race,\" scheduled for 200 laps and 500 miles\u2014the distance is right in the name.",
+          "clues": [
+            {
+              "n": "41,921",
+              "u": "people in the crowd for this event's first edition",
+              "d": "The first edition of this event drew a crowd of 41,921 people."
+            },
+            {
+              "n": "31,045,575",
+              "u": "dollars in the prize purse for its 2026 edition",
+              "d": "The prize purse for the 2026 edition was 31,045,575 dollars."
+            },
+            {
+              "n": "1959",
+              "u": "the year it was first held",
+              "d": "It was first held in 1959, after crowds outgrew a beach course."
+            },
+            {
+              "n": "31",
+              "u": "degrees of banking in the track's turns",
+              "d": "The track's turns are banked at 31 degrees, a design meant for higher speeds and clearer views."
+            },
+            {
+              "n": "500",
+              "u": "miles in the scheduled race distance",
+              "d": "The Daytona 500 is scheduled for a race distance of 500 miles."
+            }
+          ]
+        },
+        {
+          "id": "in5-tour-de-france",
+          "answer": "The Tour de France",
+          "occasions": [
+            "Game Day"
+          ],
+          "img": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Tour_de_France_2014_-_the_peloton_-_geograph.org.uk_-_4058254.jpg",
+          "imgCredit": "Photo: Ian Taylor, CC BY-SA 2.0, via Wikimedia Commons",
+          "imgAlt": "The Tour de France peloton racing together in 2014.",
+          "story": "Henri Desgrange established the Tour de France in 1903, and his newspaper, *L'Auto*, sponsored it to boost circulation. Sixty riders started the first race, and 21 reached the finish after 2,428 kilometers. The route was a brutal loop\u2014Paris to Lyon, Marseille, Toulouse, Bordeaux, and Nantes, then back to Paris. It worked as publicity, and it also created a summer ritual built around endurance, tactics, and teamwork. The route and distance change from year to year, so no single total defines the race. The 2026 edition had 21 stages, with flat days, hills, mountains, and time trials testing different strengths. Teammates shelter a leader from wind, set pace, and chase rivals, yet the lowest cumulative time wins. That leader wears yellow\u2014a jersey first seen in 1919.",
+          "clues": [
+            {
+              "n": "60",
+              "u": "competitors who started this event's first edition",
+              "d": "Sixty competitors started this event's first edition."
+            },
+            {
+              "n": "5",
+              "u": "overall titles won by each of its current record holders",
+              "d": "Its current record holders have each won 5 overall titles."
+            },
+            {
+              "n": "1903",
+              "u": "the year it was established",
+              "d": "It was established in 1903 by a newspaper editor who wanted to boost circulation."
+            },
+            {
+              "n": "21",
+              "u": "stages in the 2026 edition of this bicycle race",
+              "d": "The 2026 edition of this bicycle race had 21 stages, including flat, hilly, mountain, and time-trial stages."
+            },
+            {
+              "n": "1919",
+              "u": "the year the overall leader's yellow jersey first appeared",
+              "d": "The Tour de France yellow jersey first appeared on Eug\u00e8ne Christophe in 1919."
+            }
+          ]
+        },
+        {
+          "id": "in5-march-madness",
+          "answer": "March Madness",
+          "occasions": [
+            "Game Day",
+            "Family Gathering"
+          ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Angular_Basketball_Hoop.jpg/1920px-Angular_Basketball_Hoop.jpg",
+          "imgCredit": "Photo: MarkBuckawicki, CC0 1.0, via Wikimedia Commons",
+          "imgAlt": "A basketball hoop seen from below.",
+          "story": "March Madness is the NCAA Division I men's basketball tournament, a single-elimination championship first played in 1939. Oregon beat Ohio State 46\u201333 to win that first title, when the field had 8 teams. The name came later\u2014Henry V. Porter used \"March Madness\" for basketball in 1939, and broadcaster Brent Musburger brought the term to this tournament in 1982. Starting in 2027, the field grows from 68 teams to 76, with 12 Opening Round games feeding the 64-team bracket. UCLA has won 11 championships, more than any other team. Fans keep chasing a perfect bracket anyway, even though the bracket has 9,223,372,036,854,775,808 possible outcomes\u2014and nobody has ever gotten a perfect one.",
+          "clues": [
+            {
+              "n": "7",
+              "u": "rounds in this event's 2027 format",
+              "d": "This single-elimination event is contested over 7 rounds in its 2027 format."
+            },
+            {
+              "n": "18,100,000",
+              "u": "viewers for its 2025 championship game",
+              "d": "Its 2025 championship game drew 18,100,000 viewers, by Nielsen live-plus-same-day figures."
+            },
+            {
+              "n": "32",
+              "u": "conferences with an automatic bid in its 2027 format",
+              "d": "In its 2027 format, each of 32 Division I conferences receives an automatic bid, awarded to its postseason conference tournament winner."
+            },
+            {
+              "n": "1939",
+              "u": "the year this men's tournament was first played",
+              "d": "The first edition of this men's tournament was played in 1939, with a field of 8 teams."
+            },
+            {
+              "n": "9,223,372,036,854,775,808",
+              "u": "possible outcomes in its bracket",
+              "d": "A March Madness bracket beginning with 64 teams has 63 games and 9,223,372,036,854,775,808 possible outcomes."
+            }
+          ]
+        },
+        {
+          "id": "in5-smores",
+          "answer": "S'mores",
+          "occasions": [
+            "Camping",
+            "Family Gathering",
+            "Kids' Birthday Party",
+            "Just Because"
+          ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/S%27more_%2814576135819%29.jpg/1920px-S%27more_%2814576135819%29.jpg",
+          "imgCredit": "Photo: Kevin Smith, CC BY 2.0, via Wikimedia Commons",
+          "imgAlt": "A toasted-marshmallow and chocolate sandwich between graham crackers.",
+          "story": "Three ingredients \u2014 marshmallow, chocolate, and graham crackers \u2014 make the treat, and the marshmallow does the work: toasted over a campfire until it softens, it melts the chocolate a bit and fuses the sandwich together. The first official recipe, published in a 1927 Girl Scout guidebook, scaled the idea up for a whole troop: 16 marshmallows and 8 bars of chocolate assembled into 8 sandwiches. The recipe's title was its own review \u2014 \"Some More\" \u2014 and the shortened name stuck.",
+          "clues": [
+            {
+              "n": "3",
+              "u": "ingredients in the classic version of this treat",
+              "d": "This treat holds together with just 3 ingredients."
+            },
+            {
+              "n": "8",
+              "u": "sandwiches its first official recipe made",
+              "d": "Its first official recipe made 8 sandwiches."
+            },
+            {
+              "n": "1927",
+              "u": "the year its first official recipe was published",
+              "d": "Its first official recipe was published in 1927."
+            },
+            {
+              "n": "16",
+              "u": "marshmallows in that first recipe",
+              "d": "That recipe, in a Girl Scout guidebook, called for 16 marshmallows, toasted over a campfire."
+            },
+            {
+              "n": "1938",
+              "u": "the year a camp publication used its shortened name",
+              "d": "The 1927 recipe was titled \"Some More,\" and by 1938 the shortened name was in print \u2014 the s\u2019more."
+            }
+          ]
+        },
+        {
+          "id": "in5-yosemite",
+          "answer": "Yosemite National Park",
+          "occasions": [
+            "Camping",
+            "Family Gathering",
+            "Car Ride",
+            "Just Because"
+          ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Tunnel_View_3%2C_Yosemite_Valley%2C_Yosemite_NP_-_Diliff.jpg/1920px-Tunnel_View_3%2C_Yosemite_Valley%2C_Yosemite_NP_-_Diliff.jpg",
+          "imgCredit": "Photo: Diliff, CC BY-SA 3.0, via Wikimedia Commons",
+          "imgAlt": "Yosemite Valley from Tunnel View at sunset, with granite cliffs rising over the valley floor.",
+          "story": "Yosemite National Park covers 759,620 acres in California's Sierra Nevada, and about 93 percent of it is federally designated wilderness. Millions of visitors a year come for the granite and the water: El Capitan rises 3,593 feet from its base, Half Dome rises 4,733 feet from its base, and Bridalveil Fall drops 620 feet. Above it all, Mount Lyell tops the park at 13,114 feet.",
+          "clues": [
+            {
+              "n": "90",
+              "u": "species of mammals living in this place, approximately",
+              "d": "Approximately 90 species of mammals live in this place."
+            },
+            {
+              "n": "759,620",
+              "u": "acres this place covers",
+              "d": "This place covers 759,620 acres."
+            },
+            {
+              "n": "13,114",
+              "u": "feet above sea level at its highest point",
+              "d": "Its highest point stands 13,114 feet above sea level."
+            },
+            {
+              "n": "2,425",
+              "u": "feet its tallest waterfall drops, in three sections",
+              "d": "Its tallest waterfall drops 2,425 feet in three sections, the tallest waterfall in North America."
+            },
+            {
+              "n": "1890",
+              "u": "the year it became a national park",
+              "d": "It became a national park on October 1, 1890, the third in the United States after Yellowstone and Sequoia \u2014 Yosemite National Park."
+            }
+          ]
+        },
+        {
+          "id": "in5-fireflies",
+          "answer": "Fireflies",
+          "occasions": [
+            "Camping",
+            "Family Gathering",
+            "Just Because"
+          ],
+          "img": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Photinus_pyralis_Firefly_4.jpg",
+          "imgCredit": "Photo: Terry Priest (art farmer), CC BY-SA 2.0, via Wikimedia Commons",
+          "imgAlt": "A common eastern firefly, a small beetle with a light organ under its abdomen.",
+          "story": "Fireflies are beetles, not flies, and more than 2,000 species of them are spread across the world. Each flashing species has its own pattern of light flashing, and males use the flash to attract females. The light itself can be yellow, green, or orange, and even the larvae can glow \u2014 they use the light to tell predators they are not tasty. On a dark campsite night, that flashing code is the whole conversation.",
+          "clues": [
+            {
+              "n": "2,000+",
+              "u": "species of this creature worldwide",
+              "d": "There are more than 2,000 species of this creature worldwide."
+            },
+            {
+              "n": "1",
+              "u": "inch long, at most",
+              "d": "The biggest of them grows to only about 1 inch long."
+            },
+            {
+              "n": "21",
+              "u": "days an adult lives, at most",
+              "d": "An adult lives only 1 to 3 weeks \u2014 21 days at most."
+            },
+            {
+              "n": "6",
+              "u": "seconds between a male's flashes",
+              "d": "A male flies near the ground and flashes his light every 6 seconds, and a female of his species answers back."
+            },
+            {
+              "n": "3",
+              "u": "colors their light can be",
+              "d": "Their light can be yellow, green, or orange \u2014 the cold glow of fireflies."
+            }
+          ]
+        },
+        {
+          "id": "in5-appalachian-trail",
+          "answer": "The Appalachian Trail",
+          "occasions": [
+            "Camping",
+            "Family Gathering",
+            "Just Because"
+          ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Pennsylvania_-_Delaware_Water_Gap_-_Appalachian_Trail_-_White_Blaze.jpg/1280px-Pennsylvania_-_Delaware_Water_Gap_-_Appalachian_Trail_-_White_Blaze.jpg",
+          "imgCredit": "Photo: C. G. P. Grey, CC BY 2.0, via Wikimedia Commons",
+          "imgAlt": "A white rectangular blaze painted on a tree along the trail.",
+          "story": "The Appalachian Trail is described by its conservancy as the world's longest hiking-only footpath, and it is marked the whole way for daylight travel with white blazes \u2014 rectangles of white paint 2 inches wide and 6 inches high. Hiking the entire trail within 12 months or less makes a thru-hiker; finishing it over multiple years makes a section hiker, and either way, anyone who completes it is a \"2,000-miler.\"",
+          "clues": [
+            {
+              "n": "14",
+              "u": "states it passes through",
+              "d": "It passes through 14 states."
+            },
+            {
+              "n": "8",
+              "u": "national forests it passes through",
+              "d": "It passes through 8 national forests."
+            },
+            {
+              "n": "25",
+              "u": "federally designated wilderness areas it passes through",
+              "d": "It passes through 25 federally designated wilderness areas."
+            },
+            {
+              "n": "6",
+              "u": "months an average end-to-end hike of it takes",
+              "d": "Hiking all of it in one go takes around 6 months on average."
+            },
+            {
+              "n": "2,198.6",
+              "u": "miles long, its official length as of 2027",
+              "d": "It runs 2,198.6 miles from Springer Mountain in Georgia to Katahdin in Maine \u2014 the Appalachian Trail."
+            }
+          ]
+        },
+        {
+          "id": "in5-milky-way",
+          "answer": "The Milky Way",
+          "occasions": [
+            "Camping",
+            "Family Gathering",
+            "Sleepover / Teen Hangout",
+            "Just Because"
+          ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/ESO_-_Milky_Way.jpg/1920px-ESO_-_Milky_Way.jpg",
+          "imgCredit": "Photo: ESO / S. Brunier, CC BY 4.0, via Wikimedia Commons",
+          "imgAlt": "The plane of the Milky Way galaxy cutting a luminous band across the night sky.",
+          "story": "The Milky Way is a spiral galaxy. Our solar system sits 26,000 light-years from its center, and most of its stars are thought to host their own families of planets. Its name comes from how it looks from a dark place on Earth: NASA says we call it the Milky Way because it appeared to ancient observers to be a milky band of light \u2014 like a cosmic roadway \u2014 stretching across the dark sky, which is why campers far from city lights see it best.",
+          "clues": [
+            {
+              "n": "100,000",
+              "u": "light-years across",
+              "d": "It is about 100,000 light-years across."
+            },
+            {
+              "n": "100,000,000,000",
+              "u": "stars it holds, at least",
+              "d": "It holds at least 100,000,000,000 stars."
+            },
+            {
+              "n": "4,000,000",
+              "u": "times the Sun's mass, the black hole at its center, estimated",
+              "d": "A supermassive black hole at its center is estimated to be 4,000,000 times as massive as our Sun."
+            },
+            {
+              "n": "250,000,000",
+              "u": "years our Sun takes to circle its center once",
+              "d": "Our Sun takes 250,000,000 years to make one trip around its center."
+            },
+            {
+              "n": "3",
+              "u": "other galaxies you can see with the unaided eye from inside it",
+              "d": "From inside it, only 3 other galaxies can be seen with the unaided eye \u2014 the Milky Way, our home galaxy."
+            }
+          ]
+        },
+        {
+          "id": "in5-champagne",
+          "answer": "Champagne",
+          "occasions": [
+            "New Year's Eve",
+            "Bachelor / Bachelorette",
+            "Date Night",
+            "Office Party / Happy Hour",
+            "Just Because"
+          ],
+          "img": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Champagne_flute_and_bottle.jpg",
+          "imgCredit": "Photo: Dan Kamminga, CC BY 2.0, via Wikimedia Commons",
+          "imgAlt": "A bottle beside a filled flute.",
+          "story": "True Champagne is the sparkling wine from one delimited region of France, and the scale behind a single midnight toast is enormous. Vines in production cover 34,200 hectares across 319 villages, worked by 16,460 growers and 410 houses. In 2025 those producers shipped 266,100,000 bottles, for a turnover of 5.7 billion euros, by the Comit\u00e9 Champagne's figures. France is still its largest single market, taking around 114,000,000 bottles in 2025, and the United States is its largest export market, with 26,500,000 bottles shipped there that year.",
+          "clues": [
+            {
+              "n": "319",
+              "u": "villages where its main ingredient can be grown",
+              "d": "Its grapes can be grown in 319 villages, spread across 5 departments of France."
+            },
+            {
+              "n": "16,460",
+              "u": "growers counted in 2025",
+              "d": "The Comit\u00e9 Champagne counted 16,460 growers in its 2025 figures."
+            },
+            {
+              "n": "5,700,000,000",
+              "u": "euros in sales in 2025",
+              "d": "Its producers' turnover reached 5.7 billion euros in 2025."
+            },
+            {
+              "n": "266,100,000",
+              "u": "bottles shipped in 2025",
+              "d": "Producers shipped 266,100,000 bottles that year."
+            },
+            {
+              "n": "12",
+              "u": "o'clock, the hour its corks fly on New Year's Eve",
+              "d": "At 12 o'clock on New Year's Eve, the corks fly and the glasses go up. It's Champagne."
+            }
+          ]
+        },
+        {
+          "id": "in5-auld-lang-syne",
+          "answer": "\"Auld Lang Syne\"",
+          "occasions": [
+            "New Year's Eve",
+            "Family Gathering",
+            "Holiday Table"
+          ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/John_Masey_Wright_-_John_Rogers_-_Robert_Burns_-_Auld_Lang_Syne_-_Original_Scan.tif/lossy-page1-1920px-John_Masey_Wright_-_John_Rogers_-_Robert_Burns_-_Auld_Lang_Syne_-_Original_Scan.tif.jpg",
+          "imgCredit": "Historical engraving: John Masey Wright and John Rogers, public domain, via Wikimedia Commons",
+          "imgAlt": "A 19th-century engraving of three men at an inn table, clasping hands and raising glasses, with a woman standing beside them.",
+          "story": "The words are in Scots, attributed to Robert Burns, who first wrote them down in 1788 and said he took them from an old man's singing. The poem did not appear in print until 1796, in volume five of James Johnson's *Scots Musical Museum*, set at first to a different tune from the familiar one. In the 19th century it became part of Hogmanay, the Scottish New Year celebration, where singers stand in a circle holding hands. Canadian-born bandleader Guy Lombardo helped make it a New Year's Eve tradition in North America. His Royal Canadians played it at the turn of the year in broadcasts that began on December 31, 1929, and continued for more than 30 years \u2014 for a song whose lyrics never mention the new year once.",
+          "clues": [
+            {
+              "n": "1796",
+              "u": "the year it first appeared in print",
+              "d": "It first appeared in print in 1796, shortly after the death of the man who wrote it down."
+            },
+            {
+              "n": "5",
+              "u": "verses in it, each one four lines long",
+              "d": "It has five verses of four lines each, plus a four-line chorus."
+            },
+            {
+              "n": "1929",
+              "u": "the year a radio broadcast helped turn it into a tradition",
+              "d": "On December 31, 1929, Guy Lombardo and his Royal Canadians played it on a radio broadcast from New York City."
+            },
+            {
+              "n": "30",
+              "u": "years, at least, that the same band kept playing it on the air",
+              "d": "The Royal Canadians played it in their annual broadcasts for more than 30 years."
+            },
+            {
+              "n": "0",
+              "u": "mentions of the new year in it, though the world sings it at midnight on December 31",
+              "d": "Its lyrics never mention the new year. The world sings \"Auld Lang Syne\" at midnight anyway."
+            }
+          ]
+        },
+        {
+          "id": "in5-fireworks",
+          "answer": "Fireworks",
+          "occasions": [
+            "New Year's Eve",
+            "Family Gathering",
+            "Kids' Birthday Party",
+            "Just Because"
+          ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Fireworks_Expanding_Outward_in_the_Night_Sky.jpg/1920px-Fireworks_Expanding_Outward_in_the_Night_Sky.jpg",
+          "imgCredit": "Photo: Jalfyn Benging, CC BY 4.0, via Wikimedia Commons",
+          "imgAlt": "Fireworks bursting outward in all directions in the night sky.",
+          "story": "Fireworks began as a bang before they were ever a light. Around 200 BCE, bamboo tossed into a fire in China burst as the air trapped inside it heated and expanded. Around A.D. 800, an alchemist mixed sulfur, charcoal, and potassium nitrate while searching for eternal life, and the mixture caught fire instead \u2014 gunpowder, packed into bamboo and then paper, made the first true fireworks, thrown onto a fire to scare evil spirits or celebrate weddings and births. Color came much later. On America's first Fourth of July celebration in 1777 the display was largely one color, orange-yellow, and modern colored fireworks did not emerge until the 1830s, when Italian pyrotechnicians added metals such as strontium and barium. The record end of the craft is just as long in the making: the largest aerial shell ever fired weighed 2,797 pounds, flew 2,200 feet above Steamboat Springs, Colorado, and took its team seven years to develop.",
+          "clues": [
+            {
+              "n": "2,000",
+              "u": "years they've been around, more or less",
+              "d": "People have been lighting them for about 2,000 years."
+            },
+            {
+              "n": "800",
+              "u": "CE, about the year an alchemist hunting for eternal life stumbled onto what powers them",
+              "d": "Around 800 CE, an alchemist mixed sulfur, charcoal, and potassium nitrate, and it caught fire. He had made gunpowder."
+            },
+            {
+              "n": "7",
+              "u": "years one team spent developing the biggest one",
+              "d": "The team spent seven years on it, and its first record attempt exploded inside the mortar."
+            },
+            {
+              "n": "2,797",
+              "u": "pounds, the weight of that giant",
+              "d": "Guinness World Records lists it at 2,797 pounds, the largest aerial shell."
+            },
+            {
+              "n": "2,200",
+              "u": "feet it flew over a Colorado ski town before bursting into light",
+              "d": "It flew 2,200 feet above Steamboat Springs, Colorado, on February 8, 2020, then lit up the night sky. They're fireworks."
+            }
+          ]
+        },
+        {
+          "id": "in5-rose-parade",
+          "answer": "The Rose Parade",
+          "occasions": [
+            "New Year's Eve",
+            "Family Gathering",
+            "Holiday Table"
+          ],
+          "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/%22Follow_Your_Dreams%22_float%2C_designed_by_the_Phoenix_Decorating_Company%2C_in_the_124th_Rose_Parade%2C_Pasadena%2C_California_LCCN2013631329.tif/lossy-page1-1920px-%22Follow_Your_Dreams%22_float%2C_designed_by_the_Phoenix_Decorating_Company%2C_in_the_124th_Rose_Parade%2C_Pasadena%2C_California_LCCN2013631329.tif.jpg",
+          "imgCredit": "Photo: Carol M. Highsmith, public domain, via Wikimedia Commons (Library of Congress, Carol M. Highsmith Archive)",
+          "imgAlt": "A flower-covered float rolling in the Rose Parade in Pasadena.",
+          "story": "The Rose Parade begins at 8 a.m. on January 1 in Pasadena, California, and travels 5.5 miles along Colorado Boulevard. When January 1 falls on a Sunday, it moves to Monday, January 2. Every inch of every float is covered in flowers or other natural materials such as leaves, seeds, and bark, and even the most delicate blooms are placed in individual vials of water and added one flower at a time. Behind the flowers is a volunteer army: 935 active members of the Tournament of Roses Association contribute more than 80,000 hours a year across 31 operating committees. The first parade, on January 1, 1890, drew 3,000 spectators to watch flower-covered, horse-drawn carriages, led out on horseback by Grand Marshal Francis Rowland and President Charles Holder. Equestrian units have been part of it ever since.",
+          "clues": [
+            {
+              "n": "31",
+              "u": "operating committees behind it",
+              "d": "The association that runs it has 31 operating committees."
+            },
+            {
+              "n": "935",
+              "u": "volunteer members who put it on",
+              "d": "The association has 935 active volunteer members, known for their white uniforms."
+            },
+            {
+              "n": "80,000",
+              "u": "hours those volunteers give each year",
+              "d": "Together they contribute more than 80,000 hours a year."
+            },
+            {
+              "n": "5.5",
+              "u": "miles, the length of its route",
+              "d": "It travels 5.5 miles along Colorado Boulevard."
+            },
+            {
+              "n": "1890",
+              "u": "the year it first rolled out, on January 1, with flower-covered carriages",
+              "d": "It began on January 1, 1890, in Pasadena, California. It's the Rose Parade."
+            }
+          ]
+        },
+        {
+          "id": "in5-twelve-grapes",
+          "answer": "The Twelve Grapes",
+          "occasions": [
+            "New Year's Eve",
+            "Family Gathering",
+            "Holiday Table"
+          ],
+          "img": "https://upload.wikimedia.org/wikipedia/commons/4/44/El_reloj_de_la_Puerta_del_Sol_%28527386198%29.jpg",
+          "imgCredit": "Photo: Pablo Sanchez, CC BY 2.0, via Wikimedia Commons",
+          "imgAlt": "The clock tower above the Puerta del Sol in Madrid, the clock Spain eats its grapes to.",
+          "story": "At midnight on December 31 in Spain, a clock does the counting. The clock above the Puerta del Sol in Madrid was built by Jos\u00e9 Rodr\u00edguez Losada and inaugurated on November 19, 1866. Before midnight its ball descends, then four quarter chimes sound as a warning, and only then come the twelve strokes. The Madrid press was already mentioning the custom of eating twelve grapes as the clock struck twelve in 1896 and 1897, first among well-to-do families imitating a French fashion, and a campaign tied to an abundant harvest helped popularize the lucky grapes in 1909. Radio carried the chimes across Spain from the 1940s onward, and Televisi\u00f3n Espa\u00f1ola made its first broadcast from the square in 1962. The tradition is to eat one grape with each chime to bring good luck for the twelve months of the year.",
+          "clues": [
+            {
+              "n": "1896",
+              "u": "the year newspapers were already writing about it",
+              "d": "The Madrid press was mentioning the custom in 1896 and 1897."
+            },
+            {
+              "n": "1909",
+              "u": "the year a bumper harvest helped spread it across a country",
+              "d": "In 1909, a commercial campaign tied to an abundant harvest helped spread it across Spain."
+            },
+            {
+              "n": "4",
+              "u": "warning chimes before anyone is supposed to start",
+              "d": "Four quarter chimes sound first. Starting during those is too early."
+            },
+            {
+              "n": "31",
+              "u": "the day in December when it happens",
+              "d": "It happens on December 31, at midnight."
+            },
+            {
+              "n": "12",
+              "u": "small fruits eaten, one with each stroke of midnight",
+              "d": "One grape is eaten with each of the twelve strokes, for good luck in the twelve months ahead. It's the Twelve Grapes."
+            }
           ]
         }
       ];
-
       // ---------- State ----------
       var state = {
         occasion: null,
@@ -621,7 +1971,9 @@
 
       // ---------- Bank: deal without repeats until the bank runs out ----------
       function shuffledBank(){
-        var bank = PUZZLES.slice();
+        var bank = PUZZLES.filter(function(p){
+          return !state.occasion || p.occasions.indexOf(state.occasion.name) !== -1;
+        });
         for (var i = bank.length - 1; i > 0; i--){
           var j = Math.floor(Math.random() * (i + 1));
           var tmp = bank[i]; bank[i] = bank[j]; bank[j] = tmp;
@@ -1349,6 +2701,16 @@
         var p = state.puzzles[state.puzzleIdx];
         $("reveal-answer").textContent = p.answer;
         $("reveal-story").textContent = p.story;
+        var fig = $("reveal-fig");
+        if (p.img){
+          $("reveal-img").src = p.img;
+          $("reveal-img").alt = p.imgAlt || "";
+          $("reveal-credit").textContent = p.imgCredit || "";
+          fig.classList.remove("hidden");
+        } else {
+          fig.classList.add("hidden");
+          $("reveal-img").removeAttribute("src");
+        }
         var res = $("reveal-result");
         if (state.lastResult && state.lastResult.type === "solved"){
           var t = state.teams[state.lastResult.team];
