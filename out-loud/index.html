@@ -2743,11 +2743,12 @@
       }
 
       function pickOccasion(occ){
-        // Picking an occasion starts a new session: fresh code, fresh
-        // seeded bank, numbering back to 1, so the host sheet, given
-        // this code and occasion, replays this session exactly.
+        // A new occasion starts a new session: fresh code, fresh seeded
+        // bank, numbering back to 1. Picking the SAME occasion again keeps
+        // the session, so nobody gets repeats until the bank runs out.
+        var same = state.occasion === occ && state.sessionCode;
         state.occasion = occ;
-        startSession();
+        if (!same){ startSession(); }
         state.puzzleCount = defaultPuzzleCount(occ);
         renderPuzzleSeg();
         // Date Night is locked to 2 teams: force the count and hide
@@ -2852,12 +2853,32 @@
       $("host-ready").addEventListener("click", function(){ startGame(); });
       $("back-teams").addEventListener("click", function(){
         // Names may have been changed from the in-game menu: show the live ones.
-        setTeamCount(state.teams.length);
+        fillTeamNames();
         $("teams-sub").textContent = state.occasion.name + ": set up your teams. Names go on the scoreboard exactly as typed.";
         $("team-count-seg").classList.toggle("hidden", state.occasion.name === "Date Night");
-        state.teams.forEach(function(t, i){ $("team-name-" + i).value = t.name === "Team " + (i + 1) ? "" : t.name; });
         show("screen-teams");
       });
+
+      function returnUnplayed(){
+        for (var u = state.puzzles.length - 1; u > state.puzzleIdx; u--){
+          state.bank.push(state.puzzles[u]);
+          state.dealtCount -= 1;
+        }
+        state.puzzles = [];
+        state.puzzleIdx = 0;
+      }
+      // New game: back to the occasions, team names kept.
+      function newGame(){
+        returnUnplayed();
+        fillTeamNames();
+        $("menu-panel").classList.add("hidden");
+        $("menu-btn").setAttribute("aria-expanded", "false");
+        show("screen-occasion");
+      }
+      function fillTeamNames(){
+        setTeamCount(state.teams.length);
+        state.teams.forEach(function(t, i){ $("team-name-" + i).value = t.name === "Team " + (i + 1) ? "" : t.name; });
+      }
 
       function startGame(){
         // Fresh batch every game: dealt off the occasion's bank with no
@@ -2873,10 +2894,7 @@
         // Quit early? The puzzles nobody saw go back on top of the bank in
         // the same order, so the next game continues at the next number and
         // the host's phone only needs one tap on "Next puzzle."
-        for (var u = state.puzzles.length - 1; u > state.puzzleIdx; u--){
-          state.bank.push(state.puzzles[u]);
-          state.dealtCount -= 1;
-        }
+        returnUnplayed();
         state.puzzles = dealBatch(state.puzzleCount);
         state.puzzleIdx = 0;
         beginPuzzle();
@@ -2991,8 +3009,7 @@
         state.puzzleCount = state.occasion ? defaultPuzzleCount(state.occasion) : 10;
         renderPuzzleSeg();
         renderTeamRows();
-        state.puzzles = [];
-        state.puzzleIdx = 0;
+        returnUnplayed();
         state.clueIdx = 0;
         state.phase = "idle";
         state.calledTeam = -1;
@@ -3026,7 +3043,7 @@
         $("teams-sub").textContent = state.occasion.name + ": set up your teams. Names go on the scoreboard exactly as typed.";
         show("screen-teams");
       });
-      $("menu-new-btn").addEventListener("click", function(){ askNewGame(startGame); });
+      $("menu-new-btn").addEventListener("click", function(){ showConfirm("Start a new game? Scores reset.", "Pick an occasion next. Your team names stay.", "Start new game", newGame); });
       $("confirm-cancel").addEventListener("click", function(){
         pendingAction = null;
         $("confirm-overlay").classList.add("hidden");
