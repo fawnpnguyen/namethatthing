@@ -222,7 +222,7 @@
          screen too. Hidden where the browser can't do it (iPhone). */
       .home-link{ height:48px; border-radius:999px; border:2px solid var(--line); background:var(--card); color:var(--ink); font-size:1rem; font-weight:800; padding:0 18px; }
       .home-link:hover,.home-link:focus-visible{ border-color:var(--ink); }
-      .home-link.in-game{ margin-right:auto; }
+      .home-link.new-game{ margin-right:auto; }
       .top-nav{ margin:0 0 20px; }
       .fs-btn{
         height:48px; border-radius:999px; border:2px solid var(--line); background:var(--card);
@@ -394,7 +394,20 @@
       .standing .s-name{ flex:1; font-size:1.2rem; font-weight:800; text-align:left; }
       .standing .s-score{ font-size:2rem; font-weight:900; color:var(--tc); font-variant-numeric:tabular-nums; }
       .btn-row{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:30px; }
+      @media (max-width:350px){
+        .game-header .home-link{ padding:0 9px !important; font-size:.9rem; }
+        .game-header .fs-btn{ padding:0 11px; }
+        .game-header .menu-btn{ width:44px; }
+        .game-header{ gap:6px !important; }
+      }
       @media (max-width:560px){
+        .menu-session{ flex-direction:column !important; text-align:center; gap:10px !important; }
+        .ctrl-names{ flex:1 1 100%; min-width:0; }
+        .ctrl-names input{ flex-basis:90px; }
+        .game-header{ gap:8px; }
+        .game-header .home-link{ padding:0 13px; white-space:nowrap; }
+        .fs-word{ display:none; }
+        .fs-btn{ padding:0 15px; }
         .scoreboard{ flex-wrap:nowrap; gap:10px; }
         .score-chip{ flex:1 1 0; min-width:0; padding:8px 8px 10px; }
         .score-name{ font-size:.82rem; max-width:100%; }
@@ -440,6 +453,7 @@
       .session-code{ font-weight:800; letter-spacing:.14em; }
       .peek-toggle{ display:flex; gap:9px; align-items:flex-start; color:var(--muted); line-height:1.45; cursor:pointer; max-width:540px; text-align:left; }
       .peek-toggle input{ margin-top:3px; width:18px; height:18px; accent-color:var(--btn); flex:none; }
+      .menu-session > div:last-child{ min-width:0; overflow-wrap:anywhere; }
       .menu-session{ display:flex; gap:16px; align-items:center; flex-wrap:nowrap; color:var(--muted); line-height:1.55; margin-bottom:14px; }
       .session-line strong{ color:var(--ink); font-size:1.15rem; letter-spacing:0; }
       .session-line{ text-align:center; color:var(--muted); font-size:.92rem; letter-spacing:.04em; margin:2px 0 10px; min-height:1.2em; }
@@ -522,16 +536,13 @@
       <!-- GAME -->
       <section id="screen-game" class="hidden">
         <div class="game-header">
-          <button type="button" class="home-link in-game">← Home</button>
-          <button type="button" class="fs-btn hidden" id="fs-btn">⛶ Full screen</button>
+          <button type="button" class="home-link">← Home</button>
+          <button type="button" class="home-link new-game" id="menu-new-btn">New game</button>
+          <button type="button" class="fs-btn hidden" id="fs-btn" aria-label="Full screen">⛶<span class="fs-word"> Full screen</span></button>
           <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu-panel" aria-label="Game menu" title="Game menu"><span class="mi-open" aria-hidden="true">☰</span><span class="mi-close" aria-hidden="true">✕</span></button>
         </div>
         <div class="menu-panel hidden" id="menu-panel">
           <div class="menu-session"><div class="qr small" id="qr-menu"></div><div><strong>New host, or lost the answers?</strong> Scan this.<br />Or go to namethatthing.org/out-loud/host and enter code <span class="session-code" id="session-code-menu"></span>.</div></div>
-          <div class="menu-actions">
-            <button type="button" class="ghost-btn" id="home-btn">Home</button>
-            <button type="button" class="ghost-btn" id="menu-new-btn">New game</button>
-          </div>
           <div class="controls-bar" id="controls-bar"></div>
           <div class="menu-actions">
             <button type="button" class="help-btn" id="help-btn" aria-expanded="false" aria-controls="help-panel" title="How to host">Host instructions</button>
@@ -2623,6 +2634,8 @@
         state.rng = mulberry32(seedFromCode(state.sessionCode));
         state.bank = null;
         state.bankOccasion = null;
+        state.puzzles = [];
+        state.puzzleIdx = 0;
         state.dealtCount = 0;
         state.puzzleNos = [];
         syncSessionCode();
@@ -2857,6 +2870,13 @@
         if (state.occasion && state.occasion.count){
           state.puzzleCount = Math.min(state.puzzleCount, state.occasion.count);
         }
+        // Quit early? The puzzles nobody saw go back on top of the bank in
+        // the same order, so the next game continues at the next number and
+        // the host's phone only needs one tap on "Next puzzle."
+        for (var u = state.puzzles.length - 1; u > state.puzzleIdx; u--){
+          state.bank.push(state.puzzles[u]);
+          state.dealtCount -= 1;
+        }
         state.puzzles = dealBatch(state.puzzleCount);
         state.puzzleIdx = 0;
         beginPuzzle();
@@ -2991,9 +3011,8 @@
         $("help-btn").setAttribute("aria-expanded", "false");
         show("screen-home");
       }
-      $("home-btn").addEventListener("click", askGoHome);
       // Mid-game, Home asks first. Anywhere else there is nothing to lose.
-      Array.prototype.forEach.call(document.querySelectorAll(".home-link"), function(b){
+      Array.prototype.forEach.call(document.querySelectorAll(".home-link:not(.new-game)"), function(b){
         b.addEventListener("click", function(){
           var playing = !$("screen-game").classList.contains("hidden") || !$("screen-reveal").classList.contains("hidden");
           if (playing){ askGoHome(); } else { goHome(); }
@@ -3627,7 +3646,7 @@
         if (!can){ return; }
         btn.classList.remove("hidden");
         function isFull(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
-        function sync(){ btn.textContent = isFull() ? "\u26f6 Exit full screen" : "\u26f6 Full screen"; }
+        function sync(){ btn.innerHTML = "\u26f6<span class=\"fs-word\"> " + (isFull() ? "Exit full screen" : "Full screen") + "</span>"; btn.setAttribute("aria-label", isFull() ? "Exit full screen" : "Full screen"); }
         btn.addEventListener("click", function(){
           try {
             if (isFull()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
