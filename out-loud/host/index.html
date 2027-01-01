@@ -47,24 +47,27 @@
       .results{ margin-top:26px; }
       .results h2{ font-size:1.15rem; margin:0 0 4px; }
       .results .sub{ color:var(--muted); margin:0 0 14px; line-height:1.45; }
-      ol.answers{ list-style:none; margin:0; padding:0; }
-      ol.answers li{
-        display:flex; gap:12px; align-items:baseline; padding:11px 14px;
-        background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:8px;
-      }
-      ol.answers .no{ font-weight:800; color:var(--faint); min-width:2.6em; }
-      ol.answers .ans{ font-weight:600; line-height:1.35; }
+      .card{ background:var(--card); border:2px solid var(--line); border-radius:18px; padding:22px 18px; margin:14px 0 18px; text-align:center; }
+      .pz{ font-size:2rem; font-weight:800; line-height:1.1; }
+      .pz-check{ color:var(--muted); margin:6px 0 18px; line-height:1.4; }
+      .cover, .ans{ width:100%; min-height:150px; border-radius:14px; display:flex; align-items:center; justify-content:center; padding:18px; text-align:center; }
+      .cover{ font:inherit; font-size:1.2rem; font-weight:800; color:var(--ink); background:var(--btn-soft); border:2px dashed var(--faint); cursor:pointer; }
+      .ans{ font-size:1.9rem; font-weight:800; line-height:1.15; border:2px solid var(--line); }
+      .nav{ display:flex; gap:10px; margin-top:18px; }
+      .nav .go{ flex:1; }
+      .arrow{ font:inherit; font-size:1.3rem; font-weight:800; width:54px; flex:0 0 auto; border:2px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); cursor:pointer; }
+      .arrow:disabled{ opacity:.35; }
       .howto{ background:var(--btn-soft); border-radius:12px; padding:12px 16px; margin:0 0 16px; line-height:1.45; }
       .howto summary{ font-weight:800; cursor:pointer; }
       .howto ul{ margin:10px 0 2px; padding-left:1.2em; } .howto li{ margin-bottom:8px; }
       .again{ font:inherit; font-weight:700; color:var(--muted); background:none; border:0; text-decoration:underline; padding:12px 0; cursor:pointer; }
-      .hidden{ display:none; }
+      .hidden{ display:none !important; }
     </style>
   </head>
   <body>
     <main>
       <h1>You're the host!</h1>
-      <p class="lede" id="lede">Enter the 4-character code from the game screen and pick the occasion. You'll get the answers in the order they come up. Keep this phone to yourself.</p>
+      <p class="lede" id="lede">Enter the 4-character code from the game screen and pick the occasion. You'll get the answers, one puzzle at a time. Keep this phone to yourself.</p>
 
       <div id="form">
       <div class="field">
@@ -75,15 +78,23 @@
         <label for="occ">Occasion</label>
         <select id="occ"><option value="">Loading the bank…</option></select>
       </div>
-      <button type="button" class="go" id="go">Show answers</button>
+      <button type="button" class="go" id="go">Get the answers</button>
       <p class="err hidden" id="err"></p>
-      <p class="note">The list runs to 100 puzzles—far more than any session deals. If the game screen shows a different code, you have a new session: enter the new code here.</p>
 
       </div>
 
       <div class="results hidden" id="results">
         <h2 id="res-title"></h2>
-        <p class="sub" id="res-sub"></p>
+        <div class="card">
+          <div class="pz">Puzzle #<span id="pz-no"></span></div>
+          <p class="pz-check">Same number on the game screen? If not, tap ← or “Next puzzle” until it matches.</p>
+          <button type="button" class="cover" id="cover">Tap to see the answer</button>
+          <div class="ans hidden" id="ans" aria-live="polite"></div>
+          <div class="nav">
+            <button type="button" class="arrow" id="prev" aria-label="Previous puzzle">←</button>
+            <button type="button" class="go" id="next">Next puzzle</button>
+          </div>
+        </div>
         <details class="howto">
           <summary>How to host</summary>
           <ul>
@@ -91,10 +102,10 @@
             <li>Tap ✓ if they name it, ✗ if they don't. You're the judge, so you decide what's close enough.</li>
             <li>Wrong or out of time: they lose the points and sit out the next clue.</li>
             <li>Nobody knows? Tap for the next clue.</li>
+            <li><strong>Want to play? Swap hosts</strong> after an answer is revealed. Tap “Next puzzle” and hand over this phone, or the new host can scan the code on the answer screen. The next answer stays covered either way.</li>
             <li>Playing again with the same teams? Keep this page open. New occasion? Scan the new code.</li>
           </ul>
         </details>
-        <ol class="answers" id="answers"></ol>
         <button type="button" class="again hidden" id="other-code">Use a different code</button>
       </div>
     </main>
@@ -139,6 +150,19 @@
       }
 
       var PUZZLES = null;
+      var seq = [], cur = 1, startAt = 1, codeNow = "", occNow = "";
+
+      // One puzzle at a time, always covered on arrival, so the next host
+      // has seen nothing. The link keeps the place if the page reloads.
+      function goTo(n){
+        cur = Math.max(1, Math.min(seq.length, n));
+        $("pz-no").textContent = cur;
+        $("ans").textContent = "";
+        $("ans").classList.add("hidden");
+        $("cover").classList.remove("hidden");
+        $("prev").disabled = cur <= 1;
+        history.replaceState(null, "", "#s=" + codeNow + "&o=" + encodeURIComponent(occNow) + "&p=" + cur);
+      }
 
       function $(id){ return document.getElementById(id); }
       function fail(msg){
@@ -189,18 +213,19 @@
           });
       }
 
-      // Scanned from the game screen: #s=CODE&o=Occasion goes straight to the answers.
+      // Scanned from the game screen: #s=CODE&o=Occasion &p=Puzzle number goes straight to that puzzle, answer covered.
       function openFromLink(){
-        var m = /^#s=([A-Za-z0-9]{4})&o=(.+)$/.exec(window.location.hash);
+        var m = /^#s=([A-Za-z0-9]{4})&o=([^&]+)(?:&p=(\d{1,3}))?$/.exec(window.location.hash);
         if (!m || !PUZZLES){ return; }
         var occ = ""; try { occ = decodeURIComponent(m[2]); } catch(e){ return; }
         $("code").value = m[1].toUpperCase();
         $("occ").value = occ;
         if ($("occ").value !== occ){ return; }
+        startAt = parseInt(m[3] || "1", 10);
         showAnswers();
         $("form").classList.add("hidden");
         $("other-code").classList.remove("hidden");
-        $("lede").textContent = "These are the answers for this game. Keep this phone to yourself!";
+        $("lede").textContent = "You'll see one answer at a time. Keep this phone to yourself!";
         window.scrollTo(0, 0);
       }
       window.addEventListener("hashchange", openFromLink);
@@ -213,23 +238,11 @@
         if (!occ){ fail("Pick the occasion being played."); return; }
         $("err").classList.add("hidden");
         var bank = PUZZLES.filter(function(p){ return p.occasions.indexOf(occ) !== -1; });
-        var seq = dealSequence(bank, code, 100);
+        seq = dealSequence(bank, code, 300);
+        codeNow = code; occNow = occ;
         $("res-title").textContent = occ + ", code " + code;
-        $("res-sub").textContent = "Match the Puzzle # on the game screen to the number here.";
-        var list = $("answers");
-        list.innerHTML = "";
-        seq.forEach(function(p, i){
-          var li = document.createElement("li");
-          var no = document.createElement("span");
-          no.className = "no";
-          no.textContent = "#" + (i + 1);
-          var ans = document.createElement("span");
-          ans.className = "ans";
-          ans.textContent = p.answer;
-          li.appendChild(no);
-          li.appendChild(ans);
-          list.appendChild(li);
-        });
+        goTo(startAt);
+        startAt = 1;
         $("results").classList.remove("hidden");
       }
 
@@ -244,6 +257,13 @@
         if ($("code").value.trim().length === 4){ showAnswers(); }
       });
 
+      $("cover").addEventListener("click", function(){
+        $("ans").textContent = seq[cur - 1].answer;
+        $("cover").classList.add("hidden");
+        $("ans").classList.remove("hidden");
+      });
+      $("next").addEventListener("click", function(){ goTo(cur + 1); });
+      $("prev").addEventListener("click", function(){ goTo(cur - 1); });
       $("other-code").addEventListener("click", function(){
         $("form").classList.remove("hidden");
         $("other-code").classList.add("hidden");

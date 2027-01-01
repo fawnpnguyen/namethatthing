@@ -419,6 +419,8 @@
       .host-step h2{ font-size:clamp(1.6rem,4.6vw,2.3rem); }
       .host-step .sub{ font-size:1.1rem; margin-bottom:16px; }
       .host-step .peek-toggle{ margin:24px auto 0; }
+      .swap{ display:flex; gap:16px; align-items:center; justify-content:center; max-width:460px; margin:26px auto 0; line-height:1.45; color:var(--muted); font-size:1.02rem; }
+      .swap strong{ color:var(--ink); }
       .host-help{ justify-content:center; margin-top:18px; }
       .host-step .help-panel{ text-align:left; }
       .qr{ width:min(300px,74vw); margin:0 auto 16px; background:#fff; border:2px solid var(--line); border-radius:16px; padding:8px; }
@@ -435,7 +437,8 @@
       .peek-toggle{ display:flex; gap:9px; align-items:flex-start; color:var(--muted); line-height:1.45; cursor:pointer; max-width:540px; text-align:left; }
       .peek-toggle input{ margin-top:3px; width:18px; height:18px; accent-color:var(--btn); flex:none; }
       .menu-session{ display:flex; gap:16px; align-items:center; flex-wrap:nowrap; color:var(--muted); line-height:1.55; margin-bottom:14px; }
-      .session-line{ text-align:center; color:var(--faint); font-size:.92rem; letter-spacing:.04em; margin:2px 0 10px; min-height:1.2em; }
+      .session-line strong{ color:var(--ink); font-size:1.15rem; letter-spacing:0; }
+      .session-line{ text-align:center; color:var(--muted); font-size:.92rem; letter-spacing:.04em; margin:2px 0 10px; min-height:1.2em; }
       .peek-wrap{ margin-top:12px; text-align:center; }
       .peek-btn{ font:inherit; font-weight:700; color:var(--btn-ink); background:var(--btn); border:none; border-radius:12px; padding:13px 22px; cursor:pointer; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:none; max-width:100%; }
       .peek-btn:active{ background:var(--copper); }
@@ -453,9 +456,9 @@
         <div class="need">
           <h2>To play, you need <strong class="nb">1 host/judge</strong> and <span class="nb"><strong>2 teams</strong> (or 3 teams).</span></h2>
           <div class="need-grid">
-            <div class="need-item"><span class="need-num">1</span><span class="need-what">host/judge</span><span class="need-why">Runs the game and decides who's right. The host sees the answers, so the host doesn't play.</span></div>
+            <div class="need-item"><span class="need-num">1</span><span class="need-what">host/judge</span><span class="need-why">Runs the game and decides who's right. Take turns! You can swap hosts after any puzzle.</span></div>
             <div class="need-item"><span class="need-num">2</span><span class="need-what">teams (or 3)</span><span class="need-why">Any number of people on a team.</span></div>
-            <div class="need-item"><span class="need-num">1</span><span class="need-what">phone for the host</span><span class="need-why">It scans a QR code to get the answers. Nobody else looks!</span></div>
+            <div class="need-item"><span class="need-num">1</span><span class="need-what">phone for the host</span><span class="need-why">It scans a QR code to get the answers, one puzzle at a time. Nobody else looks!</span></div>
           </div>
           <p class="need-screen">Put this page on a screen everyone can see, like a TV or a laptop.</p>
         </div>
@@ -499,7 +502,7 @@
       <section id="screen-host" class="hidden">
         <div class="host-step">
           <h2>Host, scan this with your phone.</h2>
-          <p class="sub">It opens the answers for this game. <strong>Everyone else, no peeking!</strong></p>
+          <p class="sub">It shows you the answers, one puzzle at a time. <strong>Everyone else, no peeking!</strong></p>
           <div class="qr" id="qr-host"></div>
           <p class="sub qr-alt">Can't scan? On your phone, go to <strong>namethatthing.org/out-loud/host</strong>, enter code <span class="session-code" id="session-code-setup"></span>, and pick <strong id="host-occ"></strong>.</p>
           <button type="button" class="big-btn" id="host-ready" style="margin-top:4px;">Host has the answers. Start!</button>
@@ -517,7 +520,7 @@
           <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu-panel" aria-label="Game menu" title="Game menu"><span class="mi-open" aria-hidden="true">☰</span><span class="mi-close" aria-hidden="true">✕</span></button>
         </div>
         <div class="menu-panel hidden" id="menu-panel">
-          <div class="menu-session"><div class="qr small" id="qr-menu"></div><div><strong>Host lost the answers?</strong> Scan this again.<br />Or go to namethatthing.org/out-loud/host and enter code <span class="session-code" id="session-code-menu"></span>.</div></div>
+          <div class="menu-session"><div class="qr small" id="qr-menu"></div><div><strong>New host, or lost the answers?</strong> Scan this.<br />Or go to namethatthing.org/out-loud/host and enter code <span class="session-code" id="session-code-menu"></span>.</div></div>
           <div class="menu-actions">
             <button type="button" class="ghost-btn" id="home-btn">Home</button>
             <button type="button" class="ghost-btn" id="menu-new-btn">New game</button>
@@ -531,7 +534,8 @@
             <p><strong>How to host:</strong> tap their score card at the top the moment they raise a hand. The card's border is their 5-second clock: thick and full in their color, it drains as time runs out, and an empty ring means a freeze.</p>
             <p>Tap ✓ if they name it in time, ✗ if they're wrong. A plain wrong guess costs the points and benches that team for the next clue. Then it's hands-up again for everyone else, at normal risk. Miss on clue 5 and the bench carries over to clue 1 of the next puzzle. If the clock runs out, that's a freeze: it counts as wrong with the full deduction, the same as any wrong guess—then it's hands-up again for everyone else. Scores can go negative: there's no floor.</p>
             <p>Sudden death: no bench carries into it and no points are deducted during it. Only a correct guess ends it; if nobody names it, another sudden-death puzzle is dealt.</p>
-            <p><strong>Host answers:</strong> scan the QR code before the game starts, or open this menu and scan it there. Your phone lists the answers in the order they come up. Match the puzzle number on the game screen to the number on your phone. Playing again with the same teams? Keep the same page open. Changing the occasion? Scan the new code.</p>
+            <p><strong>Host answers:</strong> scan the QR code before the game starts, or open this menu and scan it there. Your phone shows one puzzle at a time, and the answer stays covered until you tap it. Make sure the puzzle number on your phone matches the one on the game screen.</p>
+            <p><strong>Swapping hosts:</strong> do it after any answer is revealed, before the next puzzle. The new host scans the code on the answer screen and lands on the next puzzle, still covered. Or tap “Next puzzle” on your phone and hand it over.</p>
             <p><strong>Peek:</strong> if you checked the box for the host peek button before the game, it sits under the clue card. Press and hold “Host only: hold to peek” to see the answer; let go and it hides again. Leave it off when the game screen is shared with the room.</p>
           </div>
         </div>
@@ -574,6 +578,7 @@
         <div class="btn-row">
           <button type="button" class="big-btn" id="next-btn" style="margin-top:0;">Next puzzle</button>
         </div>
+        <div class="swap"><div class="qr small" id="qr-reveal"></div><div><strong>Want to swap hosts?</strong><br />New host, scan this. You haven't missed anything: the next answer is still covered.</div></div>
       </section>
 
       <!-- FINAL -->
@@ -589,6 +594,7 @@
           <button type="button" class="big-btn" id="again-btn" style="margin-top:0;">Play again: same teams</button>
           <button type="button" class="ghost-btn" id="change-btn">Change occasion</button>
         </div>
+        <div class="swap"><div class="qr small" id="qr-final"></div><div><strong>Want to swap hosts?</strong><br />Playing again with the same teams? New host, scan this first.</div></div>
       </section>
     </main>
 
@@ -2618,13 +2624,14 @@
       }
       // The host's QR code carries the session code AND the occasion, so one
       // scan lands on the answers with nothing to type.
-      function hostUrl(){
+      function hostUrl(no){
         return new URL("host/", window.location.href).href.split(/[?#]/)[0]
-          + "#s=" + state.sessionCode + "&o=" + encodeURIComponent(state.occasion ? state.occasion.name : "");
+          + "#s=" + state.sessionCode + "&o=" + encodeURIComponent(state.occasion ? state.occasion.name : "")
+          + "&p=" + (no || 1); // the puzzle the phone opens on, answer covered
       }
-      function drawQr(el){
+      function drawQr(el, no){
         if (!state.occasion || typeof qrcode !== "function"){ return; }
-        var q = qrcode(0, "M"); q.addData(hostUrl()); q.make();
+        var q = qrcode(0, "M"); q.addData(hostUrl(no)); q.make();
         var n = q.getModuleCount(), d = "";
         for (var y = 0; y < n; y++){ for (var x = 0; x < n; x++){ if (q.isDark(y, x)){ d += "M" + (x + 4) + " " + (y + 4) + "h1v1h-1z"; } } }
         el.innerHTML = '<svg viewBox="0 0 ' + (n + 8) + " " + (n + 8) + '" role="img" aria-label="QR code that opens the host answers" shape-rendering="crispEdges"><path fill="#1f130c" d="' + d + '"/></svg>';
@@ -2870,6 +2877,7 @@
         $("help-btn").setAttribute("aria-expanded", "false");
         $("menu-panel").classList.add("hidden");
         $("menu-btn").setAttribute("aria-expanded", "false");
+        drawQr($("qr-menu"), state.puzzleNos[state.puzzleIdx]);
         show("screen-game");
         var note = $("deal-note");
         if (state.puzzleIdx === 0 && state.dealNote){
@@ -3196,7 +3204,7 @@
           dot.className = "cdot" + (d <= state.clueIdx ? " on" : "");
           dots.appendChild(dot);
         }
-        $("session-line").textContent = "Session " + state.sessionCode + " \u00B7 Puzzle #" + (state.puzzleNos[state.puzzleIdx] || "\u2013");
+        $("session-line").innerHTML = "<strong>Puzzle #" + (state.puzzleNos[state.puzzleIdx] || "\u2013") + "</strong> \u00B7 code " + state.sessionCode;
         var numEl = $("clue-num");
         numEl.textContent = clue.n;
         numEl.style.fontSize = "";
@@ -3466,6 +3474,8 @@
         $("next-btn").textContent = (state.sdActive && state.sdWinner < 0)
           ? "Deal another sudden-death puzzle"
           : (state.puzzleIdx >= state.puzzles.length - 1) ? "See final scores" : "Next puzzle";
+        // A new host who scans here lands on the NEXT puzzle, covered.
+        drawQr($("qr-reveal"), state.puzzleNos[state.puzzleIdx] + 1);
         show("screen-reveal");
       }
 
@@ -3530,6 +3540,7 @@
           row.appendChild(sc);
           wrap.appendChild(row);
         });
+        drawQr($("qr-final"), state.dealtCount + 1);
         show("screen-final");
       }
 
