@@ -220,6 +220,10 @@
       /* Full screen: same pill as the classroom site's button. The whole
          page goes full screen, so the reveal and final scores stay full
          screen too. Hidden where the browser can't do it (iPhone). */
+      .home-link{ height:48px; border-radius:999px; border:2px solid var(--line); background:var(--card); color:var(--ink); font-size:1rem; font-weight:800; padding:0 18px; }
+      .home-link:hover,.home-link:focus-visible{ border-color:var(--ink); }
+      .home-link.in-game{ margin-right:auto; }
+      .top-nav{ margin:0 0 20px; }
       .fs-btn{
         height:48px; border-radius:999px; border:2px solid var(--line); background:var(--card);
         color:var(--ink); font-size:1rem; font-weight:800; padding:0 18px;
@@ -446,6 +450,8 @@
   </head>
   <body>
     <main>
+      <!-- Home is one tap away on every screen after the home page. The game screen has its own in the header row. -->
+      <div class="top-nav hidden" id="top-nav"><button type="button" class="home-link">← Home</button></div>
       <!-- HOME: instructions only. Occasions stay off this screen on purpose. -->
       <section id="screen-home">
         <header class="site-header">
@@ -516,6 +522,7 @@
       <!-- GAME -->
       <section id="screen-game" class="hidden">
         <div class="game-header">
+          <button type="button" class="home-link in-game">← Home</button>
           <button type="button" class="fs-btn hidden" id="fs-btn">⛶ Full screen</button>
           <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu-panel" aria-label="Game menu" title="Game menu"><span class="mi-open" aria-hidden="true">☰</span><span class="mi-close" aria-hidden="true">✕</span></button>
         </div>
@@ -592,6 +599,7 @@
         <div class="btn-row">
           <button type="button" class="big-btn hidden" id="sd-btn" style="margin-top:0;">Sudden death</button>
           <button type="button" class="big-btn" id="again-btn" style="margin-top:0;">Play again: same teams</button>
+          <button type="button" class="ghost-btn" id="new-teams-btn">New teams</button>
           <button type="button" class="ghost-btn" id="change-btn">Change occasion</button>
         </div>
         <div class="swap"><div class="qr small" id="qr-final"></div><div><strong>Want to swap hosts?</strong><br />Playing again with the same teams? New host, scan this first.</div></div>
@@ -2647,6 +2655,7 @@
         ["screen-home","screen-occasion","screen-teams","screen-host","screen-game","screen-reveal","screen-final"].forEach(function(s){
           $(s).classList.toggle("hidden", s !== id);
         });
+        $("top-nav").classList.toggle("hidden", id === "screen-home" || id === "screen-game");
         window.scrollTo(0, 0);
       }
 
@@ -2822,6 +2831,7 @@
           var v = $("team-name-" + i).value.trim();
           state.teams.push({ name: v || ("Team " + (i + 1)), score: 0 });
         }
+        drawQr($("qr-host"), state.dealtCount + 1); // a later game in the same session picks up where the deal left off
         show("screen-host");
       });
       $("home-go").addEventListener("click", function(){ show("screen-occasion"); });
@@ -2982,6 +2992,21 @@
         show("screen-home");
       }
       $("home-btn").addEventListener("click", askGoHome);
+      // Mid-game, Home asks first. Anywhere else there is nothing to lose.
+      Array.prototype.forEach.call(document.querySelectorAll(".home-link"), function(b){
+        b.addEventListener("click", function(){
+          var playing = !$("screen-game").classList.contains("hidden") || !$("screen-reveal").classList.contains("hidden");
+          if (playing){ askGoHome(); } else { goHome(); }
+        });
+      });
+      // Same occasion and session (so no repeats), fresh names.
+      $("new-teams-btn").addEventListener("click", function(){
+        for (var k = 0; k < 3; k++){ var old = $("team-name-" + k); if (old){ old.value = ""; } }
+        $("team-count-seg").classList.toggle("hidden", state.occasion.name === "Date Night");
+        setTeamCount(state.teamCount);
+        $("teams-sub").textContent = state.occasion.name + ": set up your teams. Names go on the scoreboard exactly as typed.";
+        show("screen-teams");
+      });
       $("menu-new-btn").addEventListener("click", function(){ askNewGame(startGame); });
       $("confirm-cancel").addEventListener("click", function(){
         pendingAction = null;
