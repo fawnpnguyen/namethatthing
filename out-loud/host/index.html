@@ -54,14 +54,19 @@
       }
       ol.answers .no{ font-weight:800; color:var(--faint); min-width:2.6em; }
       ol.answers .ans{ font-weight:600; line-height:1.35; }
+      .howto{ background:var(--btn-soft); border-radius:12px; padding:12px 16px; margin:0 0 16px; line-height:1.45; }
+      .howto summary{ font-weight:800; cursor:pointer; }
+      .howto ul{ margin:10px 0 2px; padding-left:1.2em; } .howto li{ margin-bottom:8px; }
+      .again{ font:inherit; font-weight:700; color:var(--muted); background:none; border:0; text-decoration:underline; padding:12px 0; cursor:pointer; }
       .hidden{ display:none; }
     </style>
   </head>
   <body>
     <main>
-      <h1>Host sheet</h1>
-      <p class="lede">Enter the 4-character session code from the game screen, pick the occasion, and this page lists the answers in the exact order the game deals them—numbered to match the game screen, across games, reshuffles, and sudden death. Keep this on the host's phone, away from the players.</p>
+      <h1>You're the host!</h1>
+      <p class="lede" id="lede">Enter the 4-character code from the game screen and pick the occasion. You'll get the answers in the order they come up. Keep this phone to yourself.</p>
 
+      <div id="form">
       <div class="field">
         <label for="code">Session code</label>
         <input type="text" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" />
@@ -74,10 +79,23 @@
       <p class="err hidden" id="err"></p>
       <p class="note">The list runs to 100 puzzles—far more than any session deals. If the game screen shows a different code, you have a new session: enter the new code here.</p>
 
+      </div>
+
       <div class="results hidden" id="results">
         <h2 id="res-title"></h2>
         <p class="sub" id="res-sub"></p>
+        <details class="howto">
+          <summary>How to host</summary>
+          <ul>
+            <li>Tap the team whose hand goes up first. They get 5 seconds.</li>
+            <li>Tap ✓ if they name it, ✗ if they don't. You're the judge, so you decide what's close enough.</li>
+            <li>Wrong or out of time: they lose the points and sit out the next clue.</li>
+            <li>Nobody knows? Tap for the next clue.</li>
+            <li>Playing again with the same teams? Keep this page open. New occasion? Scan the new code.</li>
+          </ul>
+        </details>
         <ol class="answers" id="answers"></ol>
+        <button type="button" class="again hidden" id="other-code">Use a different code</button>
       </div>
     </main>
 
@@ -163,12 +181,29 @@
                 sel.appendChild(opt);
               });
             sel.value = "";
+            openFromLink();
           })
           .catch(function(){
             fail("Could not load the puzzle bank from the game page. Check your connection and reload.");
             $("occ").innerHTML = "<option value=''>Unavailable</option>";
           });
       }
+
+      // Scanned from the game screen: #s=CODE&o=Occasion goes straight to the answers.
+      function openFromLink(){
+        var m = /^#s=([A-Za-z0-9]{4})&o=(.+)$/.exec(window.location.hash);
+        if (!m || !PUZZLES){ return; }
+        var occ = ""; try { occ = decodeURIComponent(m[2]); } catch(e){ return; }
+        $("code").value = m[1].toUpperCase();
+        $("occ").value = occ;
+        if ($("occ").value !== occ){ return; }
+        showAnswers();
+        $("form").classList.add("hidden");
+        $("other-code").classList.remove("hidden");
+        $("lede").textContent = "These are the answers for this game. Keep this phone to yourself!";
+        window.scrollTo(0, 0);
+      }
+      window.addEventListener("hashchange", openFromLink);
 
       function showAnswers(){
         var code = $("code").value.trim().toUpperCase();
@@ -179,8 +214,8 @@
         $("err").classList.add("hidden");
         var bank = PUZZLES.filter(function(p){ return p.occasions.indexOf(occ) !== -1; });
         var seq = dealSequence(bank, code, 100);
-        $("res-title").textContent = occ + " — session " + code;
-        $("res-sub").textContent = "Answers in deal order. The number matches the game screen's Puzzle #.";
+        $("res-title").textContent = occ + ", code " + code;
+        $("res-sub").textContent = "Match the Puzzle # on the game screen to the number here.";
         var list = $("answers");
         list.innerHTML = "";
         seq.forEach(function(p, i){
@@ -207,6 +242,13 @@
           return;
         }
         if ($("code").value.trim().length === 4){ showAnswers(); }
+      });
+
+      $("other-code").addEventListener("click", function(){
+        $("form").classList.remove("hidden");
+        $("other-code").classList.add("hidden");
+        $("results").classList.add("hidden");
+        $("code").value = ""; $("code").focus();
       });
 
       loadBank();
